@@ -1,0 +1,41 @@
+title: What are snapshots?
+objectives:
+  - Why history disappears from mutable source tables, and how snapshots keep it
+  - Defining a snapshot in YAML, and the columns dbt adds (dbt_valid_from, dbt_valid_to, …)
+  - The timestamp strategy, and exactly what it can and can't see
+activity:
+  id: m5-snapshots
+  title: Keep the history of every order
+  description: Define orders_snapshot on the orders source with the timestamp strategy, document and test it, and take the first snapshot.
+  files:
+    - shopflow/snapshots/_snapshots.yml
+  commands:
+    - dbt snapshot
+    - dbt show --inline "select id, status, dbt_valid_from, dbt_valid_to from {{ ref('orders_snapshot') }} where id = 2"
+  expected: orders_snapshot holds one current version of each order, and records a new version whenever _etl_loaded_at moves.
+  hints:
+    - |
+      ```yaml
+      snapshots:
+        - name: orders_snapshot
+          relation: source('shop', 'orders')
+          config:
+            unique_key: id
+            strategy: timestamp
+            updated_at: _etl_loaded_at
+      ```
+    - |
+      Snapshot the **source**, not stg_orders: snapshots should capture raw data exactly as it
+      arrived, before any of your logic can change.
+    - |
+      Simulate the EL tool updating an order, then snapshot again:
+
+      ```sql
+      update raw.orders set status = 'Completed', _etl_loaded_at = now() where id = 2;
+      ```
+  completion: orders_snapshot records a new version for each real change, keeps the old ones, and behaves exactly as the timestamp strategy promises.
+  summary: |
+    ShopFlow can now answer "what was this order's status last Tuesday?". History that the app
+    overwrites is kept in orders_snapshot, versioned by the source's own update timestamp.
+solution_commands:
+  - cd shopflow && dbt build

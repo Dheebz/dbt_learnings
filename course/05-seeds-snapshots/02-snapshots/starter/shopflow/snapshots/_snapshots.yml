@@ -1,0 +1,8 @@
+# Snapshots: tables that remember how rows looked over time.
+# Define orders_snapshot here (see the activity), then run:  dbt snapshot
+#
+# snapshots:
+#   - name: orders_snapshot
+#     relation: …
+#     config:
+#       …

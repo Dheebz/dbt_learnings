@@ -1,0 +1,37 @@
+title: Building what changed upstream
+objectives:
+  - Selecting by source, and everything downstream of it
+  - Saving named selections in selectors.yml
+  - source_status:fresher+ and --state, to build only what has new data
+activity:
+  id: m5-upstream-dependencies
+  title: Build only what's new
+  description: Write two named selectors, one for everything built from personal data and one for everything downstream of new data, and use the second after a load.
+  files:
+    - shopflow/selectors.yml
+  commands:
+    - dbt ls --selector pii_downstream --resource-type model
+    - dbt source freshness
+    - dbt build --selector fresh_sources --state last_run
+  expected: After new payments arrive, fresh_sources selects stg_payments and the models built from it, and nothing else.
+  hints:
+    - |
+      ```yaml
+      selectors:
+        - name: pii_downstream
+          description: ...
+          definition:
+            method: tag
+            value: pii
+            children: true
+      ```
+    - |
+      fresh_sources uses `method: source_status`, `value: fresher`, `children: true`. It compares
+      target/sources.json with the copy in the --state folder, so save one before the load.
+  completion: You can rebuild just the part of the project that new data affects, with one named command.
+  summary: |
+    A full build re-processes everything. With freshness results and source_status:fresher+, a
+    pipeline rebuilds only what's downstream of new data. Selectors give those selections names
+    everyone can use.
+solution_commands:
+  - cd shopflow && dbt build

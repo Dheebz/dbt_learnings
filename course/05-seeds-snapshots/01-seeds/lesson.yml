@@ -1,0 +1,50 @@
+title: "Seeds: loading CSV data"
+objectives:
+  - What a seed is, and what it is (and isn't) for
+  - Loading a CSV with dbt seed, with explicit column types instead of guesses
+  - Documenting and testing a seed, and using it with ref()
+activity:
+  id: m5-seeds
+  title: A countries lookup, loaded as a seed
+  description: Configure, document and test the countries seed, check customers against it, and build revenue_by_country on top of it.
+  files:
+    - shopflow/seeds/countries.csv
+    - shopflow/seeds/_seeds.yml
+    - shopflow/models/staging/_staging__models.yml
+    - shopflow/models/marts/revenue_by_country.sql
+    - shopflow/models/marts/_marts__models.yml
+  commands:
+    - dbt seed
+    - dbt show --inline "select * from {{ ref('countries') }}"
+    - dbt build
+  expected: countries loads with Austria's iso_numeric as '040' and VAT as DECIMAL(4,3); revenue_by_country has a row per country.
+  hints:
+    - |
+      Load it and look at what dbt guessed:
+
+      ```bash
+      dbt seed
+      dbt show --inline "select iso_numeric, vat_rate, typeof(iso_numeric), typeof(vat_rate) from {{ ref('countries') }} where country_code = 'AT'"
+      ```
+    - |
+      ```yaml
+      # seeds/_seeds.yml
+      seeds:
+        - name: countries
+          config:
+            column_types:
+              iso_numeric: varchar
+              vat_rate: decimal(4,3)
+      ```
+
+      After changing column types, reload the table with `dbt seed --full-refresh`.
+    - |
+      Start revenue_by_country FROM the seed and left join customers, so that countries with no
+      customers still get a row.
+  completion: The countries seed loads with the right types, is documented and tested, and feeds a mart and a relationships test.
+  summary: |
+    ShopFlow has its first piece of reference data under version control: loaded with explicit
+    types, tested, and used both as a lookup (revenue_by_country) and as a contract that every
+    customer's country must satisfy.
+solution_commands:
+  - cd shopflow && dbt build
