@@ -1,0 +1,17 @@
+# How dbt connects to ShopFlow's warehouse. The top-level key must match
+# `profile:` in dbt_project.yml.
+shopflow:
+  target: dev                 # what you get without --target: never production
+  outputs:
+    dev:
+      type: duckdb
+      path: ../warehouse/shopflow.duckdb  # relative to where dbt runs: workspace/shopflow/
+      schema: main
+      threads: 4
+    prod:
+      type: duckdb
+      # In real life, a separate database (and credentials from env_var()). Here, the same file and
+      # its own schema, so dev work can never overwrite what people are reading.
+      path: ../warehouse/shopflow.duckdb
+      schema: prod
+      threads: 8

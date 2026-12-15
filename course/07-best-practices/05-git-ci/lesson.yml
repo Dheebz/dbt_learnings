@@ -1,0 +1,36 @@
+title: Git workflows and CI
+objectives:
+  - What belongs in a dbt project's repository, and what doesn't
+  - The branch, pull request, review and merge workflow for dbt changes
+  - Slim CI with state:modified+, so a pull request builds only what it changed
+activity:
+  id: m7-git-ci
+  title: ShopFlow under version control
+  description: Make ShopFlow a Git repository with the right .gitignore, commit it, and add a ci selector that picks out what a change modified and everything downstream.
+  files:
+    - shopflow/.gitignore
+    - shopflow/selectors.yml
+  commands:
+    - git init -b main
+    - git status --ignored
+    - dbt ls --selector ci --state prod_artifacts
+  expected: A repository with the project committed and nothing generated in it, and a ci selector that, given production's manifest, selects only what changed and its children.
+  hints:
+    - "`git status --ignored` lists what .gitignore keeps out. `git check-ignore -v target/x` says which rule matched."
+    - "Committed something by mistake? `git rm -r --cached target/` stops tracking it (the files stay on disk)."
+    - |
+      ```yaml
+      - name: ci
+        description: ...
+        definition:
+          method: state
+          value: modified
+          children: true
+      ```
+  completion: ShopFlow has a history, and CI can build exactly what a pull request changes.
+  summary: |
+    The repository holds the project, never what dbt generates. Every change goes through a branch and a pull
+    request, and CI builds state:modified+ against production's manifest: only what changed, and what it affects.
+solution_commands:
+  - cd shopflow && git init -q -b main && git add -A && git -c user.name=ShopFlow -c user.email=dev@shopflow.example commit -qm "ShopFlow dbt project"
+  - cd shopflow && dbt parse

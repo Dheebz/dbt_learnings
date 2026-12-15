@@ -1,0 +1,35 @@
+title: Incremental models
+objectives:
+  - What an incremental model does on its first run, on later runs, and with --full-refresh
+  - is_incremental(), {{ this }} and unique_key
+  - Lookback windows for late-arriving data, and the trade-offs incremental models bring
+activity:
+  id: m7-incremental
+  title: Only the new payments
+  description: Build successful_payments as an incremental model that processes only recent payments, handles late arrivals and corrections, and can be rebuilt from scratch.
+  files:
+    - shopflow/models/marts/successful_payments.sql
+    - shopflow/models/marts/_marts__models.yml
+  commands:
+    - dbt build --select +successful_payments
+    - dbt run --select successful_payments
+    - dbt run --select successful_payments --full-refresh
+  expected: The first run loads every successful payment. Later runs process only the last 3 days and anything newer, with no duplicates.
+  hints:
+    - |
+      ```sql
+      {{ config(materialized='incremental', unique_key='payment_id') }}
+      ```
+    - |
+      ```sql
+      {% if is_incremental() %}
+      and created_at >= (select max(created_at) - interval 3 day from {{ this }})
+      {% endif %}
+      ```
+    - "The compiled SQL of the last run is in target/run/: look for the delete and the insert."
+  completion: successful_payments does a small amount of work per run, misses nothing recent, and never duplicates.
+  summary: |
+    Incremental models trade simplicity for speed: each run processes only what's new. unique_key keeps reprocessed
+    rows from duplicating, a lookback window catches late arrivals, and --full-refresh is the reset button.
+solution_commands:
+  - cd shopflow && dbt build --select +successful_payments

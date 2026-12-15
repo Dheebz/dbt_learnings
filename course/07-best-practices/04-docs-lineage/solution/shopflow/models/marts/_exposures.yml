@@ -1,0 +1,27 @@
+# Exposures: what uses the marts, outside dbt. They put dashboards and apps in the DAG.
+exposures:
+  - name: revenue_dashboard
+    label: Revenue dashboard
+    type: dashboard
+    maturity: high
+    url: https://bi.shopflow.example/dashboards/revenue
+    description: The finance team's weekly revenue review, by order status, country and payment method.
+    depends_on:
+      - ref('revenue_by_status')
+      - ref('revenue_by_country')
+      - ref('payment_method_share')
+    owner:
+      name: Finance Analytics
+      email: finance-analytics@shopflow.example
+
+  - name: reminder_emails
+    label: Reorder reminder emails
+    type: application
+    maturity: medium
+    description: Marketing's reminder emails, timed from each customer's order cadence and segment.
+    depends_on:
+      - ref('customer_segments')
+      - ref('customer_order_cadence')
+    owner:
+      name: Marketing
+      email: marketing@shopflow.example

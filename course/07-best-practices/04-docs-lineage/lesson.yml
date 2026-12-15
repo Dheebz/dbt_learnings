@@ -1,0 +1,36 @@
+title: Documentation and lineage
+objectives:
+  - What dbt docs generate builds, and what manifest.json and catalog.json each contribute
+  - Reading lineage, upstream and downstream, in the docs and with selectors
+  - Exposures, which put dashboards and applications in the DAG
+activity:
+  id: m7-docs-lineage
+  title: Who uses the marts?
+  description: Declare the finance dashboard and marketing's reminder emails as exposures, build exactly what the dashboard needs, and explore the lineage in the docs site.
+  files:
+    - shopflow/models/marts/_exposures.yml
+  commands:
+    - dbt ls --select +exposure:revenue_dashboard --resource-type model
+    - dbt build --select +exposure:revenue_dashboard
+    - dbt docs generate
+    - dbt docs serve --port 8081
+  expected: Two exposures in the DAG, the dashboard's upstream models built and tested with one command, and a docs site with every model in it.
+  hints:
+    - |
+      ```yaml
+      exposures:
+        - name: revenue_dashboard
+          type: dashboard
+          maturity: high
+          owner: {name: Finance Analytics, email: finance-analytics@shopflow.example}
+          depends_on:
+            - ref('revenue_by_status')
+      ```
+    - "Types: dashboard, notebook, analysis, ml or application."
+    - In the docs site, open an exposure and click the lineage button (bottom right) to see everything it depends on.
+  completion: Anyone can now see what the dashboard depends on, and anyone changing a model can see which dashboards it feeds.
+  summary: |
+    dbt docs combines the manifest (your descriptions and the DAG) with the catalog (what's in the warehouse).
+    Exposures extend the DAG past dbt, so "what breaks if I change this?" includes dashboards and apps.
+solution_commands:
+  - cd shopflow && dbt build && dbt docs generate
