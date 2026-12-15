@@ -1,0 +1,40 @@
+title: Generic tests
+objectives:
+  - The four built-in generic tests, and how a generic test is reused with arguments
+  - Testing the grain of every model with unique and not_null
+  - Test configs (severity, where, warn_if/error_if, store_failures) and when to use them
+activity:
+  id: m3-generic-tests
+  title: Test every model's grain, with the right config where it matters
+  description: Put unique + not_null on the grain of all nine models, add not_null to key staging columns, and configure one test with where and one with severity warn.
+  files:
+    - shopflow/models/staging/_staging__models.yml
+    - shopflow/models/marts/_marts__models.yml
+    - shopflow/models/marts/_product_sales.yml
+  commands:
+    - dbt build
+  expected: dbt build passes with ERROR=0 and WARN=0; every model's grain is tested.
+  hints:
+    - |
+      The grain of each model: stg_payments.payment_id, stg_products.product_id,
+      stg_order_items.order_item_id, customer_orders.customer_id, orders_per_day.order_date,
+      revenue_by_status.status, product_sales.product_id (plus the two from lesson 3.1).
+    - |
+      A test with config is a mapping, not a bare name:
+
+      ```yaml
+      data_tests:
+        - not_null:
+            config:
+              where: "number_of_orders > 0"
+      ```
+    - |
+      Without the `where`, not_null on first_order_date FAILS on clean data. Try it: the two customers
+      who never ordered are why.
+  completion: Every model's grain is tested, the tests pass on clean data, and they catch a duplicated product in two layers.
+  summary: |
+    Every ShopFlow model now declares and tests its grain. You've used `where` to encode a
+    legitimate exception and `severity` to separate "stop the build" from "tell someone", and
+    seen one bad row show up as failures in two layers.
+solution_commands:
+  - cd shopflow && dbt build

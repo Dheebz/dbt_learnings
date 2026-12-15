@@ -1,0 +1,93 @@
+# Properties for the staging models: one entry per model in this folder.
+# The `name:` must match the model's file name exactly.
+models:
+  - name: stg_customers
+    description: One row per customer, with emails lowercased and trimmed.
+    columns:
+      - name: customer_id
+        description: Primary key (raw customers.id).
+        data_type: integer
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: As typed at signup.
+        data_type: varchar
+      - name: last_name
+        description: As typed at signup.
+        data_type: varchar
+      - name: email
+        description: Lowercased and trimmed, so safe to join and deduplicate on.
+        data_type: varchar
+      - name: signed_up_on
+        description: Signup date (raw signup_date, cast from text).
+        data_type: date
+      - name: country_code
+        description: ISO 3166-1 alpha-2 country code.
+        data_type: varchar
+        data_tests:
+          - not_null:
+              config:
+                severity: warn   # a missing country hurts reporting, but shouldn't stop the build
+
+  - name: stg_orders
+    description: One row per order, with statuses lowercased and user_id renamed to customer_id.
+    columns:
+      - name: order_id
+        description: Primary key (raw orders.id).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: The customer who placed the order.
+        data_tests:
+          - not_null
+      - name: order_date
+        description: The date the order was placed.
+        data_tests:
+          - not_null
+      - name: status
+        description: '{{ doc("order_status") }}'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["placed", "shipped", "completed", "returned", "cancelled"]
+
+  - name: stg_payments
+    description: One row per payment attempt (failures included), with amounts in currency units.
+    columns:
+      - name: payment_id
+        description: Primary key (raw payments.id).
+        data_tests:
+          - unique
+          - not_null
+      - name: payment_method
+        description: How the customer paid.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["card", "paypal", "gift_card", "bank_transfer"]
+      - name: status
+        description: Whether the attempt succeeded. A failed attempt is usually followed by a successful retry.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["success", "failed"]
+
+  - name: stg_products
+    description: One row per product in the catalogue, with prices in currency units.
+    columns:
+      - name: product_id
+        description: Primary key (raw products.id).
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_order_items
+    description: One row per product line in an order, with unit prices in currency units.
+    columns:
+      - name: order_item_id
+        description: Primary key (raw order_items.id).
+        data_tests:
+          - unique
+          - not_null

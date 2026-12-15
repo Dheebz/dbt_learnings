@@ -1,0 +1,43 @@
+title: Custom data tests
+objectives:
+  - Singular tests, for one-off business rules written as plain SQL
+  - Custom generic tests, for your own reusable test written once and applied anywhere
+  - Choosing between a singular test, a generic test and a package test
+activity:
+  id: m3-custom-tests
+  title: Paid in full, and never negative
+  description: Write a singular test that every non-placed order is paid in full, and a non_negative generic test applied to amounts, prices and quantities.
+  files:
+    - shopflow/tests/assert_orders_are_paid_in_full.sql
+    - shopflow/tests/generic/non_negative.sql
+    - shopflow/models/staging/_staging__models.yml
+  commands:
+    - dbt test --select test_type:singular
+    - dbt test --select test_name:non_negative
+    - dbt build
+  expected: Both custom tests pass on clean data; the singular test catches an underpaid order and non_negative catches a negative quantity.
+  hints:
+    - |
+      Build the singular test as CTEs: items per order, successful payments per order, then the
+      orders (status <> 'placed') where they differ. Run it on its own while you work:
+
+      ```bash
+      dbt show --select assert_orders_are_paid_in_full
+      ```
+
+      Zero rows = pass.
+    - |
+      These amounts are floats until a mart casts them, so compare with a tolerance:
+      `abs(items_total - paid_total) >= 0.01`. And `coalesce` the totals: an order with no payments has a null total.
+    - |
+      A generic test's body is just a query over the placeholders:
+
+      ```sql
+      select {{ column_name }} from {{ model }} where {{ column_name }} < 0
+      ```
+  completion: Both custom tests pass on clean data, and each catches exactly the problem it was written for.
+  summary: |
+    You can now test anything you can write as SQL: a business rule as a singular test, and
+    a reusable rule as your own generic test, applied in YAML just like the built-ins.
+solution_commands:
+  - cd shopflow && dbt build
