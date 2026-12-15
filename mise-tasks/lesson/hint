@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Reveal the next hint for the current lesson"
+#USAGE arg "[lesson]" help="Lesson number, e.g. 1.3 (default: your current lesson)"
+set -euo pipefail
+exec uv run -q dbt-lessons hint ${usage_lesson:+"$usage_lesson"}

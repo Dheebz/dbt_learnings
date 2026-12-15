@@ -1,0 +1,37 @@
+title: Connecting dbt to a local database
+objectives:
+  - Profiles, targets and outputs, and where dbt looks for profiles.yml
+  - Configuring the DuckDB adapter
+  - Verifying a connection with dbt debug, plus a real query
+activity:
+  id: m0-profiles-debug
+  title: Write profiles.yml and run dbt debug
+  description: Configure the shopflow profile for DuckDB and verify the connection on the host and in Docker.
+  files:
+    - shopflow/profiles.yml
+  commands:
+    - dbt debug
+    - dbt show --inline "select count(*) as orders from raw.orders"
+    - docker compose run --rm dbt debug
+  expected: dbt debug passes and dbt can read raw.orders (400 rows), on the host and in Docker.
+  hints:
+    - |
+      The shape is profile → `target` + `outputs` → output name → settings. Everything under
+      `outputs:` is indented one more level than `outputs:` itself.
+    - |
+      ```yaml
+      shopflow:
+        target: dev
+        outputs:
+          dev:
+            type: duckdb
+            path: ...
+      ```
+    - |
+      The path is relative to `workspace/shopflow/`, and the warehouse is
+      `workspace/warehouse/shopflow.duckdb`. So: `../warehouse/shopflow.duckdb`.
+  completion: dbt connects to the loaded warehouse (raw.orders is readable) on the host and in Docker.
+  summary: |
+    dbt is connected. You configured a profile, target and output, verified the connection
+    with dbt debug, and proved it reaches the real warehouse rather than an accidental empty
+    one, both on your machine and in a container.

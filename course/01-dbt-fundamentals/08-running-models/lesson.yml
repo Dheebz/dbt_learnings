@@ -1,0 +1,29 @@
+title: Running dbt models
+objectives:
+  - The core commands (run, build, compile, show, ls) and when to use each
+  - Node selection with names, folders, graph operators, methods and exclude
+  - Reading run_results.json to see what actually ran
+activity:
+  id: m1-select-and-run
+  title: Rebuild stg_customers and everything downstream
+  description: Use graph selection to rebuild one changed model and its children, verified via run_results.json.
+  files:
+    - shopflow/target/run_results.json
+  commands:
+    - dbt ls --select stg_customers+
+    - dbt run --select stg_customers+
+  expected: run_results.json shows a run of exactly stg_customers and customer_orders, all successful.
+  hints:
+    - |
+      "Everything downstream" = descendants. In dbt's graph syntax the `+` goes *after* the model
+      name for descendants.
+    - |
+      The checker reads the most recent run_results.json. Make `dbt run --select stg_customers+`
+      the last dbt command you run before checking.
+  completion: Your last dbt run built exactly stg_customers and its descendants, and the full project builds on a fresh warehouse.
+  summary: |
+    You can now build exactly what you need: graph operators, folders, config methods and excludes,
+    previewed with dbt ls and verified in run_results.json. Module 1 is complete. ShopFlow has
+    sources, a full staging layer, marts, deliberate materialisations and a clean DAG.
+solution_commands:
+  - cd shopflow && dbt run --select stg_customers+

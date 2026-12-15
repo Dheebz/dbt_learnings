@@ -1,0 +1,5 @@
+services:
+  dbt:
+    # build the Dockerfile in this folder
+    # mount this project into the container's working directory
+    # mount ../warehouse so dbt in the container can reach the DuckDB file

@@ -1,0 +1,34 @@
+title: Setting up a local environment with mise
+objectives:
+  - What mise does: tools, environment and tasks in one file
+  - Pinning Python and auto-creating a project virtualenv
+  - Turning project commands into discoverable mise tasks
+activity:
+  id: m0-mise-config
+  title: Create ShopFlow's mise configuration
+  description: Pin python and uv, auto-create a .venv, and add deps/debug/build tasks; install dbt with them.
+  files:
+    - shopflow/mise.toml
+    - shopflow/.gitignore
+  commands:
+    - cd workspace/shopflow && mise trust && mise install
+    - mise run deps
+    - mise tasks
+  expected: mise installs the pinned tools, creates .venv, and `mise run deps` installs dbt 1.12.8 into it.
+  hints:
+    - |
+      Sections look like `[tools]`, and values are quoted strings: `python = "3.13"`.
+    - |
+      The venv line is special syntax, exactly:
+      `_.python.venv = { path = ".venv", create = true }` under `[env]`.
+    - |
+      Each task is its own table:
+
+      ```toml
+      [tasks.deps]
+      run = "uv pip install -r requirements.txt"
+      ```
+  completion: A fresh copy of the project, set up with mise, installs and runs dbt Core 1.12.8.
+  summary: |
+    ShopFlow now carries its own toolchain: pinned Python and uv, a project virtualenv, and
+    tasks anyone can discover with `mise tasks`. Onboarding a teammate is now four commands.

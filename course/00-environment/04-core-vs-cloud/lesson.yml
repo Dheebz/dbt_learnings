@@ -1,0 +1,25 @@
+title: dbt Core vs dbt Cloud
+objectives:
+  - The difference between dbt Core, dbt Cloud and dbt v2
+  - What an adapter is, and why you always install one
+  - Why and how to pin exact versions
+activity:
+  id: m0-pin-toolchain
+  title: Pin dbt Core and the DuckDB adapter
+  description: Write requirements.txt with exact pins for dbt-core and dbt-duckdb matching the lab.
+  files:
+    - shopflow/requirements.txt
+  commands:
+    - dbt --version
+  expected: requirements.txt pins dbt-core==1.12.8 and dbt-duckdb==1.12.0 and resolves.
+  hints:
+    - |
+      `dbt --version` lists `Core: installed: 1.12.8` and under Plugins `duckdb: 1.12.0`.
+    - |
+      The package names are `dbt-core` and `dbt-duckdb`, and the pin operator is `==`:
+      `dbt-core==1.12.8`.
+  completion: Both packages are pinned exactly to the lab's versions and the set resolves.
+  summary: |
+    You pinned a reproducible dbt toolchain: core + adapter, exact versions. You can also
+    tell dbt Core, dbt Cloud and dbt v2 apart, which will save you from following docs for
+    the wrong product.

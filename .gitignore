@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.DS_Store
+
+# Virtual environments
+.venv
+
+# Learner state: your work and your progress (the course itself is tracked)
+workspace/
+.lab-state/
+
+# dbt / DuckDB artifacts and local secrets, wherever they end up
+*.duckdb
+*.duckdb.wal
+.env
+target/
+logs/
+dbt_packages/
+.user.yml

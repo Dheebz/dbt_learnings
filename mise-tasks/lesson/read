@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Read the lesson + activity in your terminal"
+#USAGE arg "[lesson]" help="Lesson number, e.g. 1.3 (default: your current lesson)"
+set -euo pipefail
+exec uv run -q dbt-lessons read ${usage_lesson:+"$usage_lesson"}

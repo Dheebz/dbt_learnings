@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Prove every reference solution passes its grader"
+set -euo pipefail
+exec uv run -q dbt-lessons test-solutions "$@"

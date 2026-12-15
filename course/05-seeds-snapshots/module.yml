@@ -1,0 +1,11 @@
+title: Seeds, Snapshots and Sources
+level: intermediate
+goal: Learn dbt's other building blocks for reference data, history and upstream health.
+outline:
+  - What are seeds?
+  - Loading CSV data
+  - What are snapshots?
+  - Snapshot strategies
+  - Source freshness
+  - Source configuration
+  - Working with upstream dependencies

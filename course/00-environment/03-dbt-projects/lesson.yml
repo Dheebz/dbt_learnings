@@ -1,0 +1,25 @@
+title: Understanding dbt projects
+objectives:
+  - The anatomy of a dbt project and what each folder is for
+  - What dbt_project.yml controls, and how `profile:` points at a connection
+  - Scaffolding a project with dbt init
+activity:
+  id: m0-dbt-init
+  title: Initialise the ShopFlow dbt project
+  description: Run dbt init, then remove the example models and their configuration.
+  files:
+    - shopflow/dbt_project.yml
+  commands:
+    - cd workspace && dbt init shopflow --skip-profile-setup
+  expected: workspace/shopflow is a clean dbt project with no example models or example config.
+  hints:
+    - |
+      Run `dbt init` from inside `workspace/`, so the project lands at `workspace/shopflow/`.
+      If `dbt` isn't found, run `mise install` and `mise activate`, or use `mise exec -- dbt init ...`.
+    - |
+      `rm -rf shopflow/models/example` removes the example models. Then in `dbt_project.yml`
+      the last lines should be `models:` → `  shopflow:` → `    +materialized: view`.
+  completion: dbt_project.yml is valid and clean, and the example models are gone.
+  summary: |
+    You scaffolded a real dbt project and cleaned it up. You know what every folder is for,
+    and that `profile: shopflow` is a pointer to a connection you haven't defined yet.

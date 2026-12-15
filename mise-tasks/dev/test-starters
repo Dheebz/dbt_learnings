@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Prove every untouched starter FAILS its grader"
+set -euo pipefail
+exec uv run -q dbt-lessons test-starters "$@"

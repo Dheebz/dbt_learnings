@@ -1,0 +1,3 @@
+# ShopFlow's dbt toolchain. Pin exact versions (==) so every machine matches.
+# Find the versions with: dbt --version
+dbt-core

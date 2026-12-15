@@ -1,0 +1,28 @@
+title: Understanding source()
+objectives:
+  - What source() resolves to, and how it differs from ref()
+  - Source properties like identifier and meta
+  - The layering rule, with one staging model per source table
+activity:
+  id: m1-complete-staging
+  title: Stage products and order_items
+  description: Create stg_products and stg_order_items so every source table has exactly one staging model.
+  files:
+    - shopflow/models/staging/stg_products.sql
+    - shopflow/models/staging/stg_order_items.sql
+  commands:
+    - dbt ls --select source:shop+ --resource-type model
+    - dbt run --select staging
+  expected: Five sources, five staging models, one each; only staging calls source().
+  hints:
+    - |
+      Copy the shape of stg_payments.sql: a `source` CTE that selects * from `{{ source(...) }}`,
+      and a `renamed` CTE that renames, then `select * from renamed`.
+    - |
+      Cents → dollars is `price_cents / 100.0 as price` and `unit_price_cents / 100.0 as unit_price`.
+  completion: Every source table has exactly one staging model, and both new models build with correct columns and values.
+  summary: |
+    ShopFlow's staging layer is complete: five sources, five staging models, and a clean
+    boundary where raw data enters the project.
+solution_commands:
+  - cd shopflow && dbt run --select staging

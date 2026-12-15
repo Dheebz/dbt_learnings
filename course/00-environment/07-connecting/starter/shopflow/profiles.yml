@@ -1,0 +1,5 @@
+# How dbt connects to ShopFlow's warehouse.
+# The top-level key must match `profile:` in dbt_project.yml.
+#
+# Define one output called `dev` (and make it the default target) that uses the
+# duckdb adapter, points at the warehouse file, and runs 4 threads.

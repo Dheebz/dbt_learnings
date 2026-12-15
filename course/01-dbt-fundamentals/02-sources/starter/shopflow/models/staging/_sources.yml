@@ -1,0 +1,7 @@
+# Declare ShopFlow's raw tables as a dbt source.
+# The EL step loaded them into the `raw` schema of the warehouse.
+sources:
+  - name: shop
+    description: ShopFlow's production app database, landed in the warehouse by the EL tool.
+    tables:
+      - name: customers

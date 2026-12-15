@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Lint the lab engine"
+set -euo pipefail
+uv run -q ruff check src course datasets && uv run -q ruff format --check src datasets

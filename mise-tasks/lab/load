@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Load (or reload) the raw ShopFlow data into workspace/warehouse/shopflow.duckdb"
+set -euo pipefail
+exec uv run -q dbt-lessons load

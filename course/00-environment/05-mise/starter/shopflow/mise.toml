@@ -1,0 +1,12 @@
+# ShopFlow's development environment.
+# mise reads this file whenever you're inside workspace/shopflow/.
+
+[tools]
+# pin python (3.13) and uv here
+
+[env]
+# create and activate a project virtualenv at .venv
+
+# [tasks.deps]  → install requirements.txt into the venv
+# [tasks.debug] → dbt debug
+# [tasks.build] → dbt build

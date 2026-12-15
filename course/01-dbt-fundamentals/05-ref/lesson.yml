@@ -1,0 +1,32 @@
+title: Understanding ref()
+objectives:
+  - What ref() does at compile time
+  - How ref() builds the DAG and decides build order
+  - Inspecting dependencies with dbt ls and the manifest
+activity:
+  id: m1-customer-orders-ref
+  title: Build customer_orders on staging with ref()
+  description: Join stg_customers, stg_orders and stg_payments into a one-row-per-customer mart.
+  files:
+    - shopflow/models/marts/customer_orders.sql
+  commands:
+    - dbt ls --select +customer_orders
+    - dbt compile --select customer_orders
+    - dbt run --select +customer_orders
+  expected: 120 rows, one per customer, with order counts and lifetime value (0 for customers without orders).
+  hints:
+    - |
+      Aggregate in CTEs *before* joining: one CTE grouping stg_orders by customer_id
+      (min/max order_date, count), and one summing successful payments per customer.
+    - |
+      Payments don't have a customer_id. Join payments → orders on order_id to find whose
+      payment it was, then group by `orders.customer_id`.
+    - |
+      Start `final` from `customers` and **left join** the two summaries, so customers
+      with no orders stay. Then `coalesce(number_of_orders, 0)` and `coalesce(lifetime_value, 0)`.
+  completion: customer_orders depends on the three staging models and matches the expected per-customer numbers.
+  summary: |
+    You built ShopFlow's first real mart on top of staging, and you've seen ref() from both sides:
+    the compiled relation names and the dependency graph that decides build order.
+solution_commands:
+  - cd shopflow && dbt run --select +customer_orders

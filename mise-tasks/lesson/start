@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Start a lesson: copy its starter files into workspace/"
+#USAGE arg "[lesson]" help="Lesson number, e.g. 1.3 (default: your current lesson)"
+set -euo pipefail
+exec uv run -q dbt-lessons start ${usage_lesson:+"$usage_lesson"}

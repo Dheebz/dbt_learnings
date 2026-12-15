@@ -1,0 +1,19 @@
+# ShopFlow's development environment: pinned tools + a project virtualenv + tasks.
+[tools]
+python = "3.13"
+uv = "0.13.15"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.deps]
+description = "Install the pinned dbt toolchain into .venv"
+run = "uv pip install -r requirements.txt"
+
+[tasks.debug]
+description = "Check the dbt connection"
+run = "dbt debug"
+
+[tasks.build]
+description = "Build and test every model"
+run = "dbt build"

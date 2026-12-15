@@ -1,0 +1,18 @@
+# DBT Learning Lab. Everything runs locally: dbt Core + DuckDB in a uv-managed
+# .venv, Docker only where the course teaches it. Tasks live in ./mise-tasks.
+# Try: mise tasks
+
+[tools]
+python = "3.13"      # dbt-core 1.12 supports 3.10–3.13; matches the Docker lessons
+uv = "0.13.15"       # python deps → .venv (dbt-core, dbt-duckdb, the lab engine)
+duckdb = "2.0.1"     # same version as the duckdb Python package dbt-duckdb uses
+ruff = "latest"      # lint/format for the lab engine (dev only)
+glow = "latest"      # pretty markdown in the terminal: mise run lesson:read
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+DBT_SEND_ANONYMOUS_USAGE_STATS = "False"
+DO_NOT_TRACK = "1"
+
+[settings]
+python.uv_venv_auto = true

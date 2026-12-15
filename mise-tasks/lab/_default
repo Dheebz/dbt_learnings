@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Start the web UI → http://localhost:8765"
+set -euo pipefail
+exec uv run -q dbt-lessons serve

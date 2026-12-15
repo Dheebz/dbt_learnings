@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · DBT Learning Lab</title>
+<link rel="stylesheet" href="/static/app.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="prompt">❯</span> dbt<span class="dim">_learning_lab</span></a>
+  <div class="course-progress" title="Course progress">
+    <div class="bar"><i style="width:{{pct}}%"></i></div>
+    <span><b>{{done}}</b>/{{total}} lessons · {{pct}}%</span>
+  </div>
+  <button class="link" id="theme" title="Toggle light/dark">◐ theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar">{{sidebar}}</nav>
+  {{body}}
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+title: The modern data stack
+objectives:
+  - The layers of a modern data stack and what each does
+  - ETL vs ELT, and why ELT keeps raw data
+  - Why staging exists, and what it must not do
+activity:
+  id: m0-find-dirty-emails
+  title: Find the dirty emails staging will fix
+  description: Query raw.customers for every email that isn't lowercase and trimmed.
+  files:
+    - explore/dirty_emails.sql
+  commands:
+    - mise run lab:sql
+  expected: Every customer whose raw email differs from lower(trim(email)), ordered by customer_id.
+  hints:
+    - |
+      The clean form is `lower(trim(email))`. A row is dirty when the raw value differs from it:
+      `where email <> lower(trim(email))`.
+    - |
+      You need three columns: `id as customer_id`, `email as raw_email`,
+      `lower(trim(email)) as clean_email`, and an `order by customer_id`.
+  completion: Your query returns exactly the dirty customers with the correct clean emails.
+  summary: |
+    You profiled raw data before transforming it, which is the first thing a data engineer
+    does with a new source. The expression you wrote, lower(trim(email)), is about to become
+    a line in your first staging model.

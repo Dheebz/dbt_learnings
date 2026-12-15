@@ -1,0 +1,3 @@
+title: dbt Fundamentals
+level: beginner
+goal: Understand the core building blocks of dbt (models, sources, ref, materialisations) by building ShopFlow's first staging and mart models.

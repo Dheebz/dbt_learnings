@@ -1,0 +1,31 @@
+title: What is dbt?
+objectives:
+  - What dbt does, and what it deliberately does not do
+  - Where dbt fits in an ELT workflow
+  - Why SQL benefits from software-engineering practices
+activity:
+  id: m0-explore-raw-revenue
+  title: Load the raw data and write a "before dbt" query
+  description: Load ShopFlow's raw data into DuckDB and compute successful revenue per order status with ad-hoc SQL.
+  files:
+    - explore/revenue_by_status.sql
+  commands:
+    - mise run lab:load
+    - mise run lab:sql
+  expected: Four rows (completed, shipped, returned, cancelled) with dollar revenue, highest first.
+  hints:
+    - |
+      Join payments to orders on `p.order_id = o.id`, and filter with
+      `where p.status = 'success'` so failed attempts don't count twice.
+    - |
+      Group by the *lowercased* status: `lower(o.status) as status` … `group by 1`.
+      Use `count(distinct o.id)`: an order with two payments must still count once.
+    - |
+      Cents → dollars: `sum(p.amount_cents) / 100.0 as revenue`. In DuckDB `/` always returns a
+      decimal (`//` is integer division), but in Postgres and many other warehouses
+      `integer / integer` truncates. Writing `100.0` is the portable habit.
+  completion: Your query returns the same rows as the reference answer on a freshly loaded warehouse.
+  summary: |
+    You loaded a warehouse and wrote real analytics SQL against raw data. Notice how much
+    cleaning (casing, cents, failed payments) is tangled into one query. In Module 1 you'll
+    move that cleaning into dbt staging models so it's written once and reused everywhere.

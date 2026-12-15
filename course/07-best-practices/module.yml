@@ -1,0 +1,14 @@
+title: Project Organisation and Best Practices
+level: advanced
+goal: Structure a production-quality dbt project, from layers to lineage to Git workflow.
+outline:
+  - The medallion architecture
+  - Bronze, Silver and Gold layers
+  - Project folder conventions
+  - Naming conventions
+  - Model dependencies
+  - Incremental models
+  - Documentation generation
+  - Understanding lineage
+  - Git workflows
+  - Production-ready dbt practices

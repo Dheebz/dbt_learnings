@@ -1,0 +1,26 @@
+title: Sources and raw data
+objectives:
+  - What a source is, and why raw tables should be declared
+  - Writing a sources YAML block with schema, tables and descriptions
+  - How dbt resolves source() to a real table
+activity:
+  id: m1-declare-sources
+  title: Declare the shop source and its five raw tables
+  description: Declare raw.customers, orders, order_items, products and payments as the `shop` source.
+  files:
+    - shopflow/models/staging/_sources.yml
+  commands:
+    - dbt ls --resource-type source
+    - dbt show --inline "select count(*) from {{ source('shop', 'payments') }}"
+  expected: Five documented shop sources, each resolving to a real raw.* table.
+  hints:
+    - |
+      The starter's source has no `schema:`, so dbt will look in a schema called `shop`.
+      Add `schema: raw` at the same indentation as `name:` and `description:`.
+    - |
+      Each table is a list item under `tables:` with its own `name:` and `description:`,
+      indented like the `customers` entry.
+  completion: All five sources are declared in schema raw, described, and each resolves to a real table.
+  summary: |
+    ShopFlow's raw tables are now declared sources: documented, visible in lineage, and changeable
+    in one place. Next you'll build the first staging model on top of one.

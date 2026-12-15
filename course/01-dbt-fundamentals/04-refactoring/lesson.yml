@@ -1,0 +1,36 @@
+title: Refactoring SQL into dbt models
+objectives:
+  - A safe workflow for migrating legacy SQL into dbt
+  - Moving cleaning out of reports and into staging
+  - Auditing a refactor so the results provably don't change
+activity:
+  id: m1-refactor-to-staging
+  title: Refactor the marts onto stg_orders and stg_payments
+  description: Create stg_orders and stg_payments, move the two report models into marts/ using ref(), and keep their output identical.
+  files:
+    - shopflow/models/staging/stg_orders.sql
+    - shopflow/models/staging/stg_payments.sql
+    - shopflow/models/marts/orders_per_day.sql
+    - shopflow/models/marts/revenue_by_status.sql
+  commands:
+    - dbt run
+    - dbt show --select revenue_by_status
+  expected: No raw.* references anywhere; marts read staging via ref() and produce unchanged results.
+  hints:
+    - |
+      Moving a file is just `mkdir -p models/marts && git mv` (or `mv`)
+      `models/orders_per_day.sql models/marts/`. Model names stay the same.
+    - |
+      In revenue_by_status, the import CTEs become `select * from {{ ref('stg_orders') }}` and
+      `{{ ref('stg_payments') }}`. Columns are renamed now: `orders.order_id`, not `orders.id`.
+      And `amount`, not `amount_cents`.
+    - |
+      Since stg_orders already lowercases status and stg_payments already converts to dollars,
+      the mart just uses `orders.status` and `sum(successful_payments.amount)`.
+  completion: The project builds on a fresh warehouse, staging is correct, and both marts audit identical to the original logic.
+  summary: |
+    You refactored legacy SQL the safe way: sources, staging, ref(), then an audit proving the
+    numbers didn't move. ShopFlow no longer has a single hard-coded raw table.
+solution_commands:
+  - rm -f shopflow/models/orders_per_day.sql shopflow/models/revenue_by_status.sql
+  - cd shopflow && dbt run

@@ -1,0 +1,9 @@
+# How dbt connects to ShopFlow's warehouse. The top-level key must match
+# `profile:` in dbt_project.yml.
+shopflow:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../warehouse/shopflow.duckdb  # relative to where dbt runs: workspace/shopflow/
+      threads: 4

@@ -1,0 +1,33 @@
+title: Running dbt using Docker
+objectives:
+  - Why teams run dbt in containers
+  - Writing a small, cache-friendly Dockerfile for dbt
+  - Wiring project files and an in-process DuckDB warehouse with Docker Compose
+activity:
+  id: m0-docker-dbt
+  title: Containerise dbt with a Dockerfile and Compose
+  description: Build a pinned dbt image and run it with Compose, mounting the project and warehouse.
+  files:
+    - shopflow/Dockerfile
+    - shopflow/compose.yaml
+    - shopflow/.dockerignore
+  commands:
+    - docker compose config
+    - docker compose build
+    - docker compose run --rm dbt --version
+  expected: docker compose run --rm dbt --version reports dbt Core 1.12.8 with the duckdb plugin.
+  hints:
+    - |
+      The order in the Dockerfile matters: `FROM`, `RUN apt-get ... git`, `WORKDIR`, `COPY requirements.txt .`,
+      `RUN pip install --no-cache-dir -r requirements.txt`, `ENTRYPOINT ["dbt"]`.
+    - |
+      In compose.yaml, `build: .` builds the local Dockerfile. Volumes are a list of
+      `host:container` strings, e.g. `- ./:/usr/app/shopflow`.
+    - |
+      `docker compose config` shows exactly how Compose understood your file, which is great for
+      spotting indentation mistakes.
+  completion: The image builds from a clean copy and runs dbt Core 1.12.8.
+  summary: |
+    ShopFlow now has a portable dbt runtime: a pinned, cache-friendly image you could run in
+    CI or an orchestrator unchanged. You also know why DuckDB needs a mounted file rather
+    than a database container.

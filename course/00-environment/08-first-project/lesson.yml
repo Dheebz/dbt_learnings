@@ -1,0 +1,28 @@
+title: Your first dbt project
+objectives:
+  - What dbt run does, step by step
+  - Reading dbt's output and the files in target/
+  - Confirming a model was built, in the warehouse
+activity:
+  id: m0-first-model
+  title: Build the orders_per_day model
+  description: Write a one-select model counting orders per day, run it, and inspect the compiled and run SQL.
+  files:
+    - shopflow/models/orders_per_day.sql
+  commands:
+    - dbt run --select orders_per_day
+    - dbt show --select orders_per_day --limit 5
+  expected: A view main.orders_per_day with one row per order_date, totalling 400 orders.
+  hints:
+    - |
+      This is a plain `group by`: select `order_date` and `count(*)`, from `raw.orders`,
+      grouped by `order_date`.
+    - |
+      Name the count: `count(*) as number_of_orders`. And no semicolon at the end!
+  completion: dbt builds orders_per_day on a fresh warehouse with the correct daily counts.
+  summary: |
+    You built your first dbt model and saw every step: compile, wrap in DDL, execute. Module 0
+    is done. ShopFlow has a pinned toolchain, a container, a working connection and a first
+    model. Next, Module 1 replaces that hard-coded `raw.orders` with sources, staging models and ref().
+solution_commands:
+  - cd shopflow && dbt run --select orders_per_day

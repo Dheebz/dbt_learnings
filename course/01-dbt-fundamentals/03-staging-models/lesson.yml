@@ -1,0 +1,30 @@
+title: Staging models
+objectives:
+  - What a staging model is, and the rules it follows
+  - Renaming, casting and cleaning a raw table in one place
+  - How source() compiles, and where to see it
+activity:
+  id: m1-stg-customers
+  title: Create stg_customers
+  description: Stage the customers source with renamed keys, normalised emails and a typed signup date.
+  files:
+    - shopflow/models/staging/stg_customers.sql
+  commands:
+    - dbt compile --select stg_customers
+    - dbt run --select stg_customers
+    - dbt show --select stg_customers --limit 10
+  expected: main.stg_customers with 120 rows, clean emails, and a DATE column signed_up_on.
+  hints:
+    - |
+      Renaming is `old_name as new_name`: `id as customer_id`.
+    - |
+      Some emails have stray spaces *and* capitals. You need both functions: `lower(trim(email)) as email`.
+    - |
+      `cast(signup_date as date) as signed_up_on`. Check the type with
+      `dbt show --inline "describe select * from {{ ref('stg_customers') }}"`.
+  completion: stg_customers builds from the source with the exact columns, clean emails, a DATE signup column and all 120 rows.
+  summary: |
+    You built ShopFlow's first staging model. Customer data is now renamed, typed and cleaned
+    in exactly one place, and every model that needs customers will build on stg_customers.
+solution_commands:
+  - cd shopflow && dbt run --select stg_customers

@@ -1,0 +1,12 @@
+title: Jinja and Reusability
+level: intermediate
+goal: Use dbt's templating to remove duplication and build reusable SQL.
+outline:
+  - What is Jinja?
+  - Variables and expressions
+  - Control flow
+  - Loops
+  - dbt macros
+  - Using var()
+  - Reusable SQL patterns
+  - Understanding compilation

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Open a DuckDB SQL shell on your warehouse"
+set -euo pipefail
+exec uv run -q dbt-lessons sql

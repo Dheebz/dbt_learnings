@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Restore this lesson's starter files (your versions are backed up)"
+#USAGE arg "[lesson]" help="Lesson number, e.g. 1.3 (default: your current lesson)"
+set -euo pipefail
+exec uv run -q dbt-lessons reset ${usage_lesson:+"$usage_lesson"}

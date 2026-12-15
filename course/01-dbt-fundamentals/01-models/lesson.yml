@@ -1,0 +1,32 @@
+title: Understanding models
+objectives:
+  - What makes a good model, with one business concept per file
+  - Structuring models with import, logical and final CTEs
+  - Previewing with dbt show and dbt compile before building
+activity:
+  id: m1-promote-to-model
+  title: Promote revenue_by_status to a CTE-structured model
+  description: Rewrite the lesson 0.1 query as a dbt model with import, logical and final CTEs.
+  files:
+    - shopflow/models/revenue_by_status.sql
+  commands:
+    - dbt show --select revenue_by_status
+    - dbt run --select revenue_by_status
+  expected: A view main.revenue_by_status matching lesson 0.1's result, built from well-named CTEs.
+  hints:
+    - |
+      Start with `with orders as (select * from raw.orders), payments as (select * from raw.payments),`.
+      Commas go *between* CTEs, and there's no comma before the final `select`.
+    - |
+      `successful_payments` filters `payments` on `status = 'success'`. `final` then joins
+      `orders` to `successful_payments` and groups by the lowercased status.
+    - |
+      Your lesson 0.1 query already has the right expressions. Move them into the `final` CTE,
+      and refer to the CTE names (`orders.id`, `successful_payments.amount_cents`).
+  completion: The model builds on a fresh warehouse and returns the expected rows.
+  summary: |
+    You turned an ad-hoc query into a readable, CTE-structured model and previewed it with dbt show
+    before building it. Its inputs are now listed at the top, ready to be swapped for source() and
+    ref() in lesson 1.4.
+solution_commands:
+  - cd shopflow && dbt run --select revenue_by_status

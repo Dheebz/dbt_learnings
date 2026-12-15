@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="List lessons and your progress"
+set -euo pipefail
+exec uv run -q dbt-lessons list

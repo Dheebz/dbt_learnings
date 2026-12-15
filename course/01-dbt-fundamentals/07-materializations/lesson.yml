@@ -1,0 +1,35 @@
+title: Materialisations
+objectives:
+  - The materialisations dbt Core offers, and their trade-offs
+  - Setting them per folder and per model
+  - Config precedence, where the most specific setting wins
+activity:
+  id: m1-materializations
+  title: Staging as views, marts as tables, one override
+  description: Configure folder-level materialisations and a model-level config() override.
+  files:
+    - shopflow/dbt_project.yml
+    - shopflow/models/marts/orders_per_day.sql
+  commands:
+    - dbt run
+  expected: stg_* are views, customer_orders and revenue_by_status are tables, orders_per_day is a view.
+  hints:
+    - |
+      Folder keys go *under* `shopflow:`, indented one more level, and config keys start with `+`:
+
+      ```yaml
+      models:
+        shopflow:
+          +materialized: view
+          marts:
+            +materialized: table
+      ```
+    - |
+      The `config()` block is Jinja, so it needs the double braces: `{{ config(materialized='view') }}`,
+      as the first line of orders_per_day.sql.
+  completion: dbt's config and the warehouse's relation types match the target layout on a fresh build.
+  summary: |
+    You chose how each layer is persisted, with views for cheap always-fresh staging and tables for
+    fast marts, and you used config precedence to make one deliberate exception.
+solution_commands:
+  - cd shopflow && dbt run

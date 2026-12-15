@@ -1,0 +1,10 @@
+services:
+  dbt:
+    build: .
+    image: shopflow-dbt:1.12.8
+    working_dir: /usr/app/shopflow
+    environment:
+      DBT_PROFILES_DIR: /usr/app/shopflow
+    volumes:
+      - ./:/usr/app/shopflow            # your project: edit on the host, run in the container
+      - ../warehouse:/usr/app/warehouse # the DuckDB warehouse file, shared with the host

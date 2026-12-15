@@ -1,0 +1,16 @@
+sources:
+  - name: shop
+    description: ShopFlow's production app database, landed in the warehouse by the EL tool.
+    schema: raw
+    loader: lab:load
+    tables:
+      - name: customers
+        description: One row per registered customer.
+      - name: orders
+        description: One row per order placed in the shop.
+      - name: order_items
+        description: One row per product line in an order.
+      - name: products
+        description: The product catalogue.
+      - name: payments
+        description: One row per payment attempt (including failures and retries).
