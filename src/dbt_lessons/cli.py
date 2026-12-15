@@ -132,8 +132,12 @@ def cmd_reset(args) -> int:
 
 
 def cmd_load(args) -> int:
+    if not (paths.DATASETS / args.dataset).is_dir():
+        known = ", ".join(sorted(p.name for p in paths.DATASETS.iterdir() if p.is_dir()))
+        return die(f"No dataset called '{args.dataset}'. Available: {known}")
     counts = warehouse.load_raw(paths.WAREHOUSE, args.dataset)
-    print(c("bold", f"\n  Loaded raw data → workspace/warehouse/{paths.WAREHOUSE.name}\n"))
+    label = "raw data" if args.dataset == "raw" else f"the '{args.dataset}' dataset"
+    print(c("bold", f"\n  Loaded {label} → workspace/warehouse/{paths.WAREHOUSE.name}\n"))
     for t, n in counts.items():
         print(f"  raw.{t:<12} {n:>5} rows")
     print(c("dim", "\n  Explore it: mise run lab:sql\n"))

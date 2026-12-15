@@ -7,6 +7,10 @@ untrimmed strings. Exactly the mess staging models exist to clean up.
 
     python datasets/generate.py        # rewrites datasets/raw/*.csv
 
+It also writes datasets/bad/: the same data plus a few rows of the kind of trouble
+real pipelines meet (a re-synced duplicate, an orphaned order, a brand-new status).
+Lesson 3.6 grades against it: `mise run lab:load --dataset bad`.
+
 The CSVs are committed, so learners never need to run this.
 """
 
@@ -19,6 +23,7 @@ from pathlib import Path
 
 SEED = 20260101
 OUT = Path(__file__).parent / "raw"
+BAD = Path(__file__).parent / "bad"
 
 FIRST = [
     "Ava",
@@ -120,13 +125,13 @@ def messy_email(rng: random.Random, first: str, last: str, n: int) -> str:
     return email
 
 
-def write(name: str, header: list[str], rows: list[list]) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / f"{name}.csv").open("w", newline="") as f:
+def write(name: str, header: list[str], rows: list[list], out: Path = OUT) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / f"{name}.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(header)
         w.writerows(rows)
-    print(f"  {name:<12} {len(rows):>5} rows")
+    print(f"  {out.name}/{name:<12} {len(rows):>5} rows")
 
 
 def main() -> None:
@@ -190,6 +195,37 @@ def main() -> None:
     write("orders", ["id", "user_id", "order_date", "status", "_etl_loaded_at"], orders)
     write("order_items", ["id", "order_id", "product_id", "quantity", "unit_price_cents"], items)
     write("payments", ["id", "order_id", "payment_method", "status", "amount_cents", "created_at"], payments)
+
+    write_bad(customers, products, orders, items, payments)
+
+
+def write_bad(customers, products, orders, items, payments) -> None:
+    """The raw data plus three realistic problems (lesson 3.6's bad-data drill):
+
+    1. The EL tool re-synced customer 42: the same customer twice, email in different case.
+    2. Order 401 belongs to customer 999, who doesn't exist (deleted upstream; the order wasn't).
+    3. Order 402 has the status "Refunded": the app started emitting a new status.
+
+    Orders 401 and 402 are otherwise consistent (one item, paid in full), so each problem
+    trips exactly one kind of test.
+    """
+    c42 = next(c for c in customers if c[0] == 42)
+    bad_customers = [*customers, [c42[0], c42[1], c42[2], c42[3].strip().upper(), c42[4], c42[5]]]
+
+    bad_orders, bad_items, bad_payments = list(orders), list(items), list(payments)
+    item_id, payment_id = len(items), len(payments)
+    for oid, cust, status, prod in [(401, 999, "completed", products[6]), (402, 5, "Refunded", products[9])]:
+        bad_orders.append([oid, cust, "2025-12-01", status, "2025-12-02 09:15:00"])
+        item_id += 1
+        bad_items.append([item_id, oid, prod[0], 1, prod[4]])
+        payment_id += 1
+        bad_payments.append([payment_id, oid, "card", "success", prod[4], "2025-12-01 10:02:00"])
+
+    write("customers", ["id", "first_name", "last_name", "email", "signup_date", "country_code"], bad_customers, BAD)
+    write("products", ["id", "sku", "name", "category", "price_cents", "is_active"], products, BAD)
+    write("orders", ["id", "user_id", "order_date", "status", "_etl_loaded_at"], bad_orders, BAD)
+    write("order_items", ["id", "order_id", "product_id", "quantity", "unit_price_cents"], bad_items, BAD)
+    write("payments", ["id", "order_id", "payment_method", "status", "amount_cents", "created_at"], bad_payments, BAD)
 
 
 if __name__ == "__main__":

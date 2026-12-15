@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="Load (or reload) the raw ShopFlow data into workspace/warehouse/shopflow.duckdb"
+#USAGE flag "--dataset <name>" help="Which dataset under datasets/ to load: raw (default) or bad (lesson 3.6)" default="raw"
 set -euo pipefail
-exec uv run -q dbt-lessons load
+exec uv run -q dbt-lessons load --dataset "${usage_dataset:-raw}"

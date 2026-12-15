@@ -1,0 +1,21 @@
+id,sku,name,category,price_cents,is_active
+1,TNT-001,Ridgeline 2P Tent,tents,24900,true
+2,TNT-002,Summit 1P Ultralight Tent,tents,32900,true
+3,TNT-003,Basecamp 4P Family Tent,tents,41900,true
+4,SLP-001,Alpine -10C Sleeping Bag,sleeping,18900,true
+5,SLP-002,Featherlite Quilt,sleeping,21900,true
+6,SLP-003,Air Mattress Pro,sleeping,8900,true
+7,PCK-001,Trailhead 35L Backpack,packs,12900,true
+8,PCK-002,Expedition 65L Backpack,packs,23900,true
+9,PCK-003,Day Hiker 20L,packs,6900,true
+10,CKG-001,Titanium Pot Set,cooking,7900,true
+11,CKG-002,Pocket Gas Stove,cooking,4900,true
+12,CKG-003,Collapsible Mug,cooking,1500,true
+13,NAV-001,Baseplate Compass,navigation,2900,false
+14,NAV-002,GPS Handheld X2,navigation,27900,true
+15,APP-001,Storm Shell Jacket,apparel,19900,true
+16,APP-002,Merino Base Layer,apparel,7900,true
+17,APP-003,Trail Socks (3 pack),apparel,2400,true
+18,LGT-001,Headlamp 400,lighting,3900,true
+19,LGT-002,Camp Lantern,lighting,4500,true
+20,WTR-001,Water Filter Straw,water,2900,true
