@@ -1,0 +1,27 @@
+title: When to use SQL vs Python
+objectives:
+  - What each language is good at in a dbt project
+  - The costs of a Python model, even when it works
+  - Refactoring a Python model that should be SQL
+activity:
+  id: m6-sql-vs-python
+  title: Should this be Python?
+  description: payment_method_share.py is a filter, a group by and a share of total. Rewrite it as SQL, keep its output, and get money back to DECIMAL.
+  files:
+    - shopflow/models/marts/payment_method_share.py
+    - shopflow/models/marts/payment_method_share.sql
+  commands:
+    - dbt build --select +payment_method_share
+    - dbt show --select payment_method_share
+  expected: The same rows as the Python version, built by a SQL model, with total_amount as DECIMAL.
+  hints:
+    - Build the Python version first and save its output (dbt show), so you can compare.
+    - "`sum(total_amount) over ()` is the grand total on every row."
+    - Delete payment_method_share.py when the .sql replaces it. Two files can't define one model.
+  completion: payment_method_share is SQL, the same numbers come out, and money is DECIMAL again.
+  summary: |
+    Python is the right tool when SQL can't do the job, or does it badly. For filters, joins and aggregations,
+    SQL is shorter, faster, easier to review and keeps its types.
+solution_commands:
+  - rm -f shopflow/models/marts/payment_method_share.py
+  - cd shopflow && dbt build --select +payment_method_share

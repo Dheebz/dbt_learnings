@@ -1,0 +1,26 @@
+title: DataFrames and dbt
+objectives:
+  - What dbt.ref() returns on DuckDB, and the ways to turn it into data
+  - How types change between the warehouse and pandas, and back
+  - A job pandas makes easy, and getting its result back as clean, typed columns
+activity:
+  id: m6-dataframes
+  title: How often do customers come back?
+  description: Build customer_order_cadence.py, the median number of days between each repeat customer's orders, with columns typed the way the warehouse expects.
+  files:
+    - shopflow/models/marts/customer_order_cadence.py
+    - shopflow/models/marts/_marts__models.yml
+  commands:
+    - dbt build --select +customer_order_cadence
+    - dbt show --select customer_order_cadence
+  expected: "One row per customer with two or more orders: customer_id, number_of_orders, first_order_date and last_order_date (DATE), median_days_between_orders."
+  hints:
+    - "Sort by customer and date, then `orders.groupby(\"customer_id\")[\"order_date\"].diff().dt.days` is the gap to each customer's previous order."
+    - "Named aggregation: `.agg(number_of_orders=(\"order_id\", \"count\"), median_days_between_orders=(\"days_since_previous\", \"median\"), ...)`."
+    - "A pandas datetime column becomes TIMESTAMP in DuckDB. `df[\"first_order_date\"].dt.date` makes it DATE again."
+  completion: The model computes something awkward in SQL in a few lines of pandas, and hands it back to the warehouse with the right types.
+  summary: |
+    DataFrames cross a boundary twice: warehouse to pandas, and pandas back to the warehouse. Each crossing
+    can change types (DATE to datetime, DECIMAL to float), so check the types of what you return.
+solution_commands:
+  - cd shopflow && dbt build --select +customer_order_cadence
