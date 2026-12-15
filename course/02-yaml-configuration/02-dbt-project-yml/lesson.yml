@@ -1,0 +1,45 @@
+title: Understanding dbt_project.yml
+objectives:
+  - What every top-level key in dbt_project.yml does
+  - How the models block maps folders to configs, and how configs inherit
+  - "Guard rails: require-dbt-version, flags, and the unused-config-path warning"
+activity:
+  id: m2-dbt-project-yml
+  title: Version guard, flags, owner and layer tags
+  description: Pin the supported dbt range, set a project flag, and give every model an owner and its layer's tag, all from dbt_project.yml.
+  files:
+    - shopflow/dbt_project.yml
+  commands:
+    - dbt parse
+    - dbt ls --select tag:marts
+    - dbt ls --select tag:staging
+  expected: dbt ls --select tag:marts lists exactly the three marts; every model has meta.owner = analytics; no unused config paths.
+  hints:
+    - |
+      Project-level keys are kebab-case and sit at the top level, not under `models:`:
+
+      ```yaml
+      require-dbt-version: [">=1.12.0", "<2.0.0"]
+      flags:
+        send_anonymous_usage_stats: false
+      ```
+    - |
+      Configs under `models:` start with `+`, and folder keys are indented under `shopflow:`:
+
+      ```yaml
+      models:
+        shopflow:
+          +meta:
+            owner: analytics
+          marts:
+            +tags: ["marts"]
+      ```
+    - |
+      If dbt prints "Configuration paths exist in your dbt_project.yml file which do not apply to any
+      resources", a folder name under `shopflow:` doesn't match a real folder in models/.
+  completion: Every model resolves its layer tag and owner from dbt_project.yml, under a version guard and flags.
+  summary: |
+    dbt_project.yml now does real work: it guards the dbt version, sets project flags, and stamps
+    every model with an owner and a layer tag through folder inheritance, so `tag:marts` is a
+    selector you can trust.
+solution_commands: []

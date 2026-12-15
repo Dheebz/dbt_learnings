@@ -1,0 +1,37 @@
+title: Model properties
+objectives:
+  - What a properties file is, and how dbt matches its entries to models
+  - Describing models and configuring them from YAML
+  - Where properties config sits in the precedence order
+activity:
+  id: m2-model-properties
+  title: A properties file per folder
+  description: Describe all eight models in _staging__models.yml and _marts__models.yml, and give revenue_by_status its own tag and owner from YAML.
+  files:
+    - shopflow/models/staging/_staging__models.yml
+    - shopflow/models/marts/_marts__models.yml
+  commands:
+    - dbt parse
+    - dbt ls --select tag:finance
+  expected: Every model is described from its folder's properties file; revenue_by_status has tags marts + finance and owner finance-analytics.
+  hints:
+    - |
+      A properties entry that matches no model only produces a **warning**:
+      `Did not find matching node for patch with name 'stg_order'`. Read `dbt parse` output for it.
+    - |
+      Configs in a properties file go under `config:`. At the top level of the entry, `tags:` is
+      silently ignored:
+
+      ```yaml
+      - name: revenue_by_status
+        description: …
+        config:
+          tags: ["finance"]
+          meta:
+            owner: finance-analytics
+      ```
+  completion: All eight models are described from per-folder properties files, and revenue_by_status's config resolves as intended.
+  summary: |
+    Each folder now has a properties file describing its models, and you've used the middle
+    layer of config precedence to give one model its own tag and owner without touching its SQL.
+solution_commands: []

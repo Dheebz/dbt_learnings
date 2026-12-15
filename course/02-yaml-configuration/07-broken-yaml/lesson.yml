@@ -1,0 +1,41 @@
+title: "Common YAML mistakes: fix a broken config"
+objectives:
+  - Reading dbt's YAML errors and warnings, and finding the line they point at
+  - The four kinds of failure, from parse errors to config that is silently ignored
+  - A routine for debugging any dbt YAML file
+activity:
+  id: m2-broken-yaml
+  title: Fix a teammate's product_sales properties
+  description: A new mart arrived with a broken properties file. Fix it until product_sales parses, runs, and is configured as intended.
+  files:
+    - shopflow/models/marts/_product_sales.yml
+  commands:
+    - dbt parse
+    - dbt build --select product_sales
+  expected: product_sales parses cleanly, builds as a table tagged finance, and every column is documented.
+  hints:
+    - |
+      Fix one error at a time, top to bottom: `dbt parse`, read the **line number** and the
+      "Raw Error", fix, repeat. "found character that cannot start any token" at column 1 is
+      almost always a tab.
+    - |
+      A value containing `: ` needs quotes. So does a value that starts with `{` (like `{{ doc(...) }}`).
+    - |
+      `is not of type 'array'` means dbt wanted a list. Columns look like:
+
+      ```yaml
+      columns:
+        - name: product_id
+          description: …
+      ```
+    - |
+      Once it parses, you're only half done. Read the **warnings** (a name that matches no model) and
+      then **run** it (a misspelled materialisation only fails at run time). Finally, check where
+      `tags:` sits.
+  completion: The broken properties file is fixed. product_sales parses, builds as a table, and carries its docs and tag.
+  summary: |
+    You debugged YAML the way it fails in real life: one syntax error at a time, then a shape error,
+    then a warning, then a runtime error, and finally a config that was silently ignored. Module 2
+    is complete. ShopFlow is configured, documented, typed and contracted.
+solution_commands:
+  - cd shopflow && dbt build

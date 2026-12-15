@@ -1,0 +1,24 @@
+# product_sales properties, from a teammate's pull request. "It works on my machine."
+# It does not parse. Fix it until dbt parses, runs, and configures the model as intended:
+#   a TABLE, tagged finance, described by the product_sales doc block, every column documented.
+version: 2
+
+models:
+  - name: products_sales
+    description: {{ doc("product_sales") }}
+    tags: ["finance"]
+    config:
+      materialized: tabel
+    columns:
+      product_id:
+        description: Primary key (one row per product).
+      product_name:
+	description: The product's display name.
+      category:
+        description: Catalogue category, e.g. tents or cooking.
+      units_sold:
+        description: Units sold, excluding cancelled orders.
+      number_of_orders:
+        description: Distinct orders containing the product, excluding cancelled orders.
+      gross_revenue:
+        description: Revenue: quantity x unit price, before refunds, excluding cancelled orders.

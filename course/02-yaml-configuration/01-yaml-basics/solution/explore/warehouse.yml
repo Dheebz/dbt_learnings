@@ -1,0 +1,37 @@
+# A description of ShopFlow's warehouse, written by hand as YAML practice.
+
+project: shopflow
+dbt_version: "1.10"        # quoted: unquoted 1.10 is the float 1.1
+adapter: duckdb
+schemas: [raw, main]       # a flow-style list: same thing as a block list
+
+# The EL job's daily load time, as text. Unquoted, YAML 1.1 reads 10:30 as 630 (base-60!).
+load_time: "10:30"
+
+# Countries we ship to. Unquoted NO is the boolean false (the "Norway problem").
+countries:
+  - GB
+  - US
+  - DE
+  - "NO"
+
+tables:
+  - name: customers
+    rows: 120
+    primary_key: id
+  - name: orders
+    rows: 400
+    primary_key: id
+  - name: order_items
+    rows: 750
+    primary_key: id
+  - name: products
+    rows: 20
+    primary_key: id
+  - name: payments
+    rows: 398
+    primary_key: id
+
+notes: |
+  Raw data lands in the raw schema via the EL tool (mise run lab:load).
+  dbt builds staging views and mart tables in main.

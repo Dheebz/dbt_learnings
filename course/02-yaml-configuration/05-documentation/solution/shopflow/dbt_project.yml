@@ -1,0 +1,48 @@
+
+# Name your project! Project names should contain only lowercase characters
+# and underscores. A good package name should reflect your organization's
+# name or the intended use of these models
+name: 'shopflow'
+version: '1.0.0'
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'shopflow'
+
+# Refuse to run on a dbt this project wasn't written for (and tell people why).
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+# These configurations specify where dbt should look for different types of files.
+# The `model-paths` config, for example, states that models in this project can be
+# found in the "models/" directory. You probably won't need to change these!
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+# Project-wide behaviour flags (these used to live in profiles.yml).
+flags:
+  send_anonymous_usage_stats: false
+
+
+# Configuring models
+# Folder-level defaults. A model's own {{ config(...) }} overrides these.
+models:
+  shopflow:
+    +materialized: view
+    +meta:
+      owner: analytics       # who to ask about any model in this project
+    staging:
+      +materialized: view    # cheap, always fresh, 1:1 with raw
+      +tags: ["staging"]
+    marts:
+      +materialized: table   # what people query: build once, read fast
+      +tags: ["marts"]
+      +persist_docs:         # write descriptions into the warehouse as comments
+        relation: true
+        columns: true

@@ -1,0 +1,49 @@
+title: Documentation and model descriptions
+objectives:
+  - Writing descriptions that answer the questions people actually ask
+  - Reusable doc blocks, and the __overview__ homepage
+  - Generating the docs site, and persisting docs into the warehouse
+activity:
+  id: m2-documentation
+  title: Doc blocks, a homepage, and docs in the warehouse
+  description: Write the __overview__ and order_status doc blocks, reuse order_status on two columns, define lifetime_value, persist mart docs, and generate the site.
+  files:
+    - shopflow/models/_docs.md
+    - shopflow/models/staging/_staging__models.yml
+    - shopflow/models/marts/_marts__models.yml
+    - shopflow/dbt_project.yml
+  commands:
+    - dbt build
+    - dbt docs generate
+    - dbt docs serve --port 8081
+  expected: The docs site has a ShopFlow homepage; both status columns show the order_status doc; mart descriptions are comments in DuckDB.
+  hints:
+    - |
+      A doc block is Jinja inside a Markdown file under models/:
+
+      ```text
+      {% docs order_status %}
+      Markdown here, tables welcome.
+      {% enddocs %}
+      ```
+
+      Use it from YAML with quotes (a leading `{` means something to YAML): `description: '{{ doc("order_status") }}'`
+    - |
+      A column description needs a column entry, under the model:
+
+      ```yaml
+      - name: revenue_by_status
+        columns:
+          - name: status
+            description: '{{ doc("order_status") }}'
+      ```
+    - |
+      `catalog.json` is written by `dbt docs generate`, which reads the *built* warehouse.
+      Run `dbt build` first, then `dbt docs generate`.
+  completion: Docs are written, reused, generated as a site, and persisted into the warehouse as comments.
+  summary: |
+    ShopFlow has a documentation site with a real homepage. The order lifecycle is explained
+    once and reused, and the marts carry their descriptions into the warehouse itself, so even
+    someone querying DuckDB directly can read them.
+solution_commands:
+  - cd shopflow && dbt build && dbt docs generate

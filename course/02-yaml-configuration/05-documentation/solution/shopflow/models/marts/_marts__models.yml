@@ -1,0 +1,20 @@
+# Properties for the marts: the models people actually query.
+models:
+  - name: customer_orders
+    description: >
+      One row per customer, including customers who have never ordered.
+      lifetime_value is the sum of their successful payments, in currency
+      units; failed payment attempts are excluded.
+
+  - name: orders_per_day
+    description: Number of orders placed per day, all statuses included.
+
+  - name: revenue_by_status
+    description: Orders and successfully paid revenue per order status.
+    config:
+      tags: ["finance"]          # adds to the folder's "marts" tag
+      meta:
+        owner: finance-analytics # overrides the project-wide owner for this model only
+    columns:
+      - name: status
+        description: '{{ doc("order_status") }}'
