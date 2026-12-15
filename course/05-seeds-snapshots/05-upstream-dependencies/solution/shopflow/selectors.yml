@@ -1,0 +1,17 @@
+# Named selections: run them with `dbt build --selector <name>`.
+selectors:
+  - name: fresh_sources
+    description: >
+      Everything downstream of a source table that has newer data than at the last run.
+      Needs the last run's sources.json: dbt build --selector fresh_sources --state <dir>
+    definition:
+      method: source_status
+      value: fresher
+      children: true
+
+  - name: pii_downstream
+    description: Every model built from personal data (source tables tagged pii).
+    definition:
+      method: tag
+      value: pii
+      children: true

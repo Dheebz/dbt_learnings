@@ -1,0 +1,45 @@
+title: Understanding sources.yml
+objectives:
+  - Every level of a sources file (source, table, column) and what each key means
+  - Where dbt looks for a source table (database, schema, identifier)
+  - Configuring sources with config (tags, meta) and documenting raw columns
+activity:
+  id: m2-sources-yml
+  title: Document and tag the raw tables
+  description: Give the shop source an owner and a tag, flag customers as PII, and document every column of customers, orders and payments.
+  files:
+    - shopflow/models/staging/_sources.yml
+  commands:
+    - dbt ls --resource-type source --select tag:pii
+    - dbt ls --resource-type source --select tag:shop
+  expected: tag:pii selects only source shop.customers; every documented column of customers, orders and payments exists in raw.
+  hints:
+    - |
+      Tags and meta go under `config:`, at whichever level they apply to:
+
+      ```yaml
+      sources:
+        - name: shop
+          config:
+            tags: ["shop"]
+            meta:
+              owner: platform-team
+          tables:
+            - name: customers
+              config:
+                tags: ["pii"]
+      ```
+    - |
+      Columns are a **list** under a table, each with its own `name:`. Use the raw column names
+      (`user_id`, `amount_cents`), not your staging names (`customer_id`, `amount`):
+
+      ```bash
+      mise run lab:sql   # then: describe raw.orders;
+      ```
+    - |
+      A description containing `: ` needs quotes: `description: "joins to customers.id: the customer"`.
+  completion: The shop source is owned, tagged and documented down to its raw columns, each proven to exist.
+  summary: |
+    The raw layer is now self-describing: who owns it, which tables hold personal data, and what
+    every important raw column means, including the traps (cents, mixed-case statuses, text dates).
+solution_commands: []

@@ -1,0 +1,26 @@
+title: Limitations and adapter compatibility
+objectives:
+  - What Python models can't do, and the error each limitation gives
+  - Which adapters run Python models, and where the code runs on each
+  - Debugging a broken Python model one error at a time
+activity:
+  id: m6-limitations
+  title: Fix product_return_rates.py
+  description: A Python model with four mistakes, one for each rule Python models live by. Run it, read dbt's error, fix it, repeat.
+  files:
+    - shopflow/models/marts/product_return_rates.py
+  commands:
+    - dbt parse
+    - dbt build --select +product_return_rates
+  expected: product_return_rates builds as a table, with units sold, units returned and a return rate for every product that has sold.
+  hints:
+    - Fix them in the order dbt reports them. Parse errors come first; the materialisation error only appears when the model runs.
+    - "No Jinja, and one literal call per parent: `items = dbt.ref(\"stg_order_items\").df()`."
+    - "`print()` shows a DataFrame, `return` hands it to dbt. And Python models are tables (or incremental)."
+  completion: You've met every rule Python models live by, through the error that enforces it.
+  summary: |
+    Python models: no Jinja, literal arguments to dbt.ref/source/config, one returned DataFrame, table or
+    incremental only, and an adapter that supports them. DuckDB runs them locally. Postgres and Redshift
+    don't run them at all.
+solution_commands:
+  - cd shopflow && dbt build --select +product_return_rates

@@ -1,0 +1,46 @@
+title: Introduction to YAML
+objectives:
+  - YAML's three building blocks (mappings, lists, scalars) and how indentation nests them
+  - How YAML guesses types, and the classic traps (NO, 10:30, 1.10) that dbt inherits
+  - Quoting, multi-line strings and comments
+activity:
+  id: m2-yaml-basics
+  title: Describe the ShopFlow warehouse in YAML, with every type right
+  description: Finish explore/warehouse.yml so it parses to exactly the data structure described, with no YAML type surprises.
+  files:
+    - explore/warehouse.yml
+  commands:
+    - python -c "import yaml, pprint; pprint.pprint(yaml.safe_load(open('workspace/explore/warehouse.yml')))"
+  expected: warehouse.yml parses to strings, numbers, lists and mappings exactly as the brief describes.
+  hints:
+    - |
+      Parse it and *look at the types*, not just "did it parse":
+
+      ```bash
+      python -c "import yaml, pprint; pprint.pprint(yaml.safe_load(open('workspace/explore/warehouse.yml')))"
+      ```
+
+      `False` where you expected `'NO'`, `630` where you expected `'10:30'`, `1.1` where you expected
+      `'1.10'`: each one needs quotes.
+    - |
+      A list of mappings: every item starts with `- ` and the keys of one item line up under each other:
+
+      ```yaml
+      tables:
+        - name: customers
+          rows: 120
+        - name: orders
+          rows: 400
+      ```
+    - |
+      A multi-line string keeps its line breaks with a literal block `|`:
+
+      ```yaml
+      notes: |
+        First line.
+        Second line.
+      ```
+  completion: warehouse.yml parses to exactly the expected structure and types.
+  summary: |
+    You can read and write YAML on purpose: mappings, lists, scalars, block strings, and
+    the YAML 1.1 type traps that dbt inherits. Every file in the rest of this module is YAML.

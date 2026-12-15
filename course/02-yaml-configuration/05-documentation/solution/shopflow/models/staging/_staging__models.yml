@@ -1,0 +1,20 @@
+# Properties for the staging models: one entry per model in this folder.
+# The `name:` must match the model's file name exactly.
+models:
+  - name: stg_customers
+    description: One row per customer, with emails lowercased and trimmed.
+
+  - name: stg_orders
+    description: One row per order, with statuses lowercased and user_id renamed to customer_id.
+    columns:
+      - name: status
+        description: '{{ doc("order_status") }}'
+
+  - name: stg_payments
+    description: One row per payment attempt (failures included), with amounts in currency units.
+
+  - name: stg_products
+    description: One row per product in the catalogue, with prices in currency units.
+
+  - name: stg_order_items
+    description: One row per product line in an order, with unit prices in currency units.

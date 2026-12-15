@@ -1,6 +1,6 @@
 title: Setting up a local environment with mise
 objectives:
-  - What mise does: tools, environment and tasks in one file
+  - "What mise does: tools, environment and tasks in one file"
   - Pinning Python and auto-creating a project virtualenv
   - Turning project commands into discoverable mise tasks
 activity:

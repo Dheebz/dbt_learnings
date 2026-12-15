@@ -1,11 +1,3 @@
 title: Python in dbt
 level: advanced
-goal: Write dbt Python models on DuckDB, and know when (and where) Python models are supported.
-outline:
-  - SQL models vs Python models
-  - Understanding dbt Python models
-  - Python model structure
-  - DataFrames and dbt
-  - Python model configuration
-  - When to use SQL vs Python
-  - Limitations and adapter compatibility
+goal: Write dbt Python models on DuckDB, know what they can and can't do, and choose between SQL and Python with reasons.

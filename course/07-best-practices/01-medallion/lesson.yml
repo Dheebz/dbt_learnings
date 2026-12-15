@@ -1,0 +1,29 @@
+title: The medallion architecture
+objectives:
+  - Bronze, silver and gold, and how they map to sources, staging, intermediate and marts
+  - What belongs in each layer, and which way dependencies may point
+  - Adding an intermediate layer and refactoring marts onto it
+activity:
+  id: m7-medallion
+  title: An intermediate layer for orders
+  description: Move "orders and what was paid for them" into one intermediate model, int_orders, and rebuild customer_orders and revenue_by_status on it, without changing a number.
+  files:
+    - shopflow/dbt_project.yml
+    - shopflow/models/intermediate/int_orders.sql
+    - shopflow/models/intermediate/_intermediate__models.yml
+    - shopflow/models/marts/customer_orders.sql
+    - shopflow/models/marts/revenue_by_status.sql
+  commands:
+    - dbt build --select +customer_orders +revenue_by_status
+    - dbt ls --select tag:intermediate
+  expected: customer_orders and revenue_by_status read int_orders, give the same results as before, and every model reads only from the layer before it.
+  hints:
+    - "int_orders: one row per order (from stg_orders), left-joined to payments aggregated per order: `sum(amount) filter (where status = 'success') as amount_paid`."
+    - "Keep `is_paid` (`amount_paid is not null`, before you coalesce it to 0): revenue_by_status only counts paid orders."
+    - Save customer_orders and revenue_by_status output before you refactor (dbt show), and compare after.
+  completion: Payment logic lives in one intermediate model, the marts are simpler, and the layers point one way.
+  summary: |
+    Sources (bronze) are raw. Staging (silver) cleans one source table at a time. Intermediate models combine them
+    into reusable building blocks, and marts (gold) shape them for people. Each layer reads only from the one before.
+solution_commands:
+  - cd shopflow && dbt build

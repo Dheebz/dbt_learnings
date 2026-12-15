@@ -1,0 +1,29 @@
+title: Folder and naming conventions
+objectives:
+  - "ShopFlow's conventions: folders by layer, stg_ and int_ prefixes, one properties file per folder"
+  - Model dependencies that conventions protect
+  - Auditing a whole project, and fixing what the audit finds
+activity:
+  id: m7-conventions
+  title: A conventions audit
+  description: A new model, returned_orders, breaks most of ShopFlow's conventions, and three models from Module 6 were never described. Audit the project and fix everything.
+  files:
+    - shopflow/models/staging/returned_orders.sql
+    - shopflow/models/marts/returned_orders.sql
+    - shopflow/models/marts/_marts__models.yml
+  commands:
+    - mise run lesson:check
+    - dbt ls --select models/staging
+    - dbt build
+  expected: Every model is in the right folder with the right name, only staging reads sources, and every model has a description.
+  hints:
+    - returned_orders joins two tables and serves one team. That's a mart, not a staging model. Move the file to models/marts/.
+    - "int_orders and stg_customers already have clean ids, lowercase statuses and trimmed emails: build on them instead of source()."
+    - "The audit names the undescribed models. Describe them in models/marts/_marts__models.yml."
+  completion: The project passes every convention, and returned_orders gives the returns team clean emails.
+  summary: |
+    Conventions make a project navigable: the name tells you the layer, the folder tells you the rules, and the
+    properties file is always in the same place. Checking them automatically keeps them true.
+solution_commands:
+  - rm -f shopflow/models/staging/returned_orders.sql
+  - cd shopflow && dbt build

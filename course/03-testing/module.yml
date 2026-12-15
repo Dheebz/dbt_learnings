@@ -1,11 +1,3 @@
 title: Testing and Data Quality
 level: intermediate
-goal: Use dbt's tests to enforce data quality on ShopFlow's models.
-outline:
-  - Why test data?
-  - Generic tests
-  - not_null and unique
-  - accepted_values
-  - relationships
-  - Custom data tests
-  - Understanding test failures (bad data drill)
+goal: Use dbt's data tests to enforce data quality on ShopFlow's models, and prove that the tests catch real problems.

@@ -1,0 +1,36 @@
+title: Python model structure and configuration
+objectives:
+  - "Where a Python model's configuration comes from: dbt_project.yml, YAML properties, dbt.config()"
+  - Reading configuration in the model with dbt.config.get()
+  - Documenting and testing a Python model like any other
+activity:
+  id: m6-python-model-config
+  title: Customer segments with a configurable threshold
+  description: Build customer_segments.py, with its VIP threshold in YAML instead of in the code, and document and test it.
+  files:
+    - shopflow/models/marts/customer_segments.py
+    - shopflow/models/marts/_marts__models.yml
+  commands:
+    - dbt build --select +customer_segments
+    - dbt show --inline "select segment, count(*) from {{ ref('customer_segments') }} group by 1"
+  expected: Every customer in exactly one segment (vip, regular, no_orders), and changing vip_threshold in YAML changes the result with no code change.
+  hints:
+    - |
+      In _marts__models.yml:
+      ```yaml
+      - name: customer_segments
+        config:
+          vip_threshold: 500
+      ```
+    - "In the model: `vip_threshold = dbt.config.get(\"vip_threshold\")`. The key must be a literal string."
+    - |
+      Start everyone as "regular", then overwrite with `.loc`:
+      ```python
+      customers.loc[customers["number_of_orders"] == 0, "segment"] = "no_orders"
+      ```
+  completion: The threshold is configuration, the model is code, and both are documented and tested.
+  summary: |
+    Python models take configuration from the same places SQL models do, and read it with dbt.config.get().
+    Their YAML properties (descriptions, tests, meta) work exactly as they do for SQL.
+solution_commands:
+  - cd shopflow && dbt build --select +customer_segments

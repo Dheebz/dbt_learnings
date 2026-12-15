@@ -1,0 +1,35 @@
+title: relationships
+objectives:
+  - Referential integrity, and why warehouses don't enforce it for you
+  - The relationships test, which goes on the child column and points to the parent
+  - What a relationships failure means, and what it doesn't
+activity:
+  id: m3-relationships
+  title: Every foreign key points at something real
+  description: Add relationships tests to the four foreign keys in staging, from child to parent.
+  files:
+    - shopflow/models/staging/_staging__models.yml
+  commands:
+    - dbt build --select staging
+  expected: Four relationships tests pass on clean data, and each catches an injected orphan.
+  hints:
+    - |
+      The test goes on the **child** column and names the **parent**:
+
+      ```yaml
+      - name: customer_id          # in stg_orders
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      ```
+    - |
+      The four foreign keys: stg_orders.customer_id → stg_customers, stg_payments.order_id → stg_orders,
+      stg_order_items.order_id → stg_orders, stg_order_items.product_id → stg_products.
+  completion: All four foreign keys are tested, and each catches an injected orphan without flagging a childless parent.
+  summary: |
+    Every foreign key in staging now points at something real, and you know which direction
+    the test looks. ShopFlow's joins can't silently lose rows to orphans any more.
+solution_commands:
+  - cd shopflow && dbt build

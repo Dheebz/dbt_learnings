@@ -1,0 +1,56 @@
+title: Understanding test failures
+objectives:
+  - Reading a failing build, from the summary line to the failing rows
+  - Investigating failures with compiled test SQL, dbt show and store_failures
+  - Choosing the right response to each failure (fix the model, accept the data, or tune severity)
+activity:
+  id: m3-bad-data-drill
+  title: "Bad-data drill: make ShopFlow survive a bad load"
+  description: Load the bad dataset, investigate every failing test, and respond to each failure correctly, without deleting a single test.
+  files:
+    - shopflow/models/staging/stg_customers.sql
+    - shopflow/models/staging/_staging__models.yml
+    - shopflow/models/_docs.md
+    - shopflow/dbt_project.yml
+  commands:
+    - mise run lab:load --dataset bad
+    - dbt build
+    - mise run lab:load
+  expected: On the bad data, dbt build ends with ERROR=0 and exactly one deliberate WARN; on clean data, ERROR=0 and WARN=0.
+  hints:
+    - |
+      Start with `dbt build` on the bad data and list every FAIL. Then, for each one, look at the
+      actual rows before deciding anything:
+
+      ```bash
+      dbt show --inline "select * from {{ ref('stg_customers') }} where customer_id = 42"
+      ```
+    - |
+      Three failures, three different right answers. One is a bug in **your model** (fix the SQL), one
+      is a **legitimate change** in the data (update the test and docs), and one is a **known upstream
+      problem** you can't fix (make it a warning with a threshold).
+    - |
+      Deduplicate on the key in staging:
+
+      ```sql
+      qualify row_number() over (partition by customer_id order by email) = 1
+      ```
+    - |
+      Thresholds go in the test's config: `warn_if: ">0"` and `error_if: ">10"`. Store failures for
+      every test in dbt_project.yml:
+
+      ```yaml
+      data_tests:
+        shopflow:
+          +store_failures: true
+      ```
+  completion: ShopFlow builds on a bad load with one deliberate warning, stores the evidence, and still builds cleanly on good data.
+  summary: |
+    You ran a real incident: three failures, investigated from the rows up, each given the
+    response it deserved. ShopFlow now deduplicates customers, knows about refunds, and
+    tolerates (and records) a known upstream problem without hiding a flood. Module 3 is
+    complete. ShopFlow is tested end to end.
+grading:
+  dataset: bad
+solution_commands:
+  - cd shopflow && dbt build

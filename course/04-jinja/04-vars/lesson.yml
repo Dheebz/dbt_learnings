@@ -1,0 +1,44 @@
+title: Using var()
+objectives:
+  - Project variables, declared in dbt_project.yml and read with var()
+  - Defaults, and overriding variables per run with --vars
+  - When a value belongs in a var, a macro, a seed or an env_var
+activity:
+  id: m4-vars
+  title: Move business lists into project variables
+  description: Declare payment_methods and excluded_order_statuses in dbt_project.yml and read them with var() in order_payments and product_sales.
+  files:
+    - shopflow/dbt_project.yml
+    - shopflow/models/marts/order_payments.sql
+    - shopflow/models/marts/product_sales.sql
+  commands:
+    - "dbt compile --select product_sales --vars '{excluded_order_statuses: [cancelled, returned]}'"
+    - dbt build
+  expected: Both models read their lists from vars, and --vars changes what they compile to.
+  hints:
+    - |
+      ```yaml
+      # dbt_project.yml, top level
+      vars:
+        payment_methods: ["card", "paypal", "gift_card", "bank_transfer"]
+        excluded_order_statuses: ["cancelled"]
+      ```
+    - |
+      A list of strings needs SQL quotes around **each** item:
+
+      ```sql
+      where orders.status not in (
+          {%- for status in var('excluded_order_statuses') %}
+          '{{ status }}'{% if not loop.last %},{% endif %}
+          {%- endfor %}
+      )
+      ```
+    - |
+      `--vars` takes YAML: `--vars '{excluded_order_statuses: [cancelled, returned]}'`. Quote the whole
+      thing for your shell.
+  completion: Business lists live in dbt_project.yml, and both models follow them, including a command-line override.
+  summary: |
+    The lists the business owns now live in one place in dbt_project.yml, documented and
+    overridable per run. Changing what counts as "sold" is a one-line change, or a single --vars flag.
+solution_commands:
+  - cd shopflow && dbt build

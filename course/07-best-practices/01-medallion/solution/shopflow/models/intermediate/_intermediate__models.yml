@@ -1,0 +1,20 @@
+# Properties for the intermediate layer: building blocks between staging and the marts.
+models:
+  - name: int_orders
+    description: >
+      One row per order, with its payment attempts and the amount successfully paid.
+      Built from stg_orders and stg_payments; used by customer_orders and revenue_by_status.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: amount_paid
+        description: Sum of successful payments for the order. 0 if none.
+        data_tests:
+          - not_null
+      - name: is_paid
+        description: True if the order has at least one successful payment.
+        data_tests:
+          - not_null

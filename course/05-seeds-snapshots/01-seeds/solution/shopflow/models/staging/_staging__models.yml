@@ -1,0 +1,146 @@
+# Properties for the staging models: one entry per model in this folder.
+# The `name:` must match the model's file name exactly.
+models:
+  - name: stg_customers
+    description: One row per customer, with emails lowercased and trimmed.
+    columns:
+      - name: customer_id
+        description: Primary key (raw customers.id).
+        data_type: integer
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: As typed at signup.
+        data_type: varchar
+      - name: last_name
+        description: As typed at signup.
+        data_type: varchar
+      - name: email
+        description: Lowercased and trimmed, so safe to join and deduplicate on.
+        data_type: varchar
+      - name: signed_up_on
+        description: Signup date (raw signup_date, cast from text).
+        data_type: date
+      - name: country_code
+        description: ISO 3166-1 alpha-2 country code.
+        data_type: varchar
+        data_tests:
+          - not_null:
+              config:
+                severity: warn   # a missing country hurts reporting, but shouldn't stop the build
+          - relationships:
+              arguments:
+                to: ref('countries')
+                field: country_code
+
+  - name: stg_orders
+    description: One row per order, with statuses lowercased and user_id renamed to customer_id.
+    columns:
+      - name: order_id
+        description: Primary key (raw orders.id).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: The customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config:
+                # Upstream deletes customers but keeps their orders (a known issue, ticket APP-412).
+                # A few orphans: warn and keep building. A flood means something broke: fail.
+                warn_if: ">0"
+                error_if: ">10"
+      - name: order_date
+        description: The date the order was placed.
+        data_tests:
+          - not_null
+      - name: status
+        description: '{{ doc("order_status") }}'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["placed", "shipped", "completed", "returned", "cancelled", "refunded"]
+
+  - name: stg_payments
+    description: One row per payment attempt (failures included), with amounts in currency units.
+    columns:
+      - name: payment_id
+        description: Primary key (raw payments.id).
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: The order being paid for.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: payment_method
+        description: How the customer paid.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["card", "paypal", "gift_card", "bank_transfer"]
+      - name: status
+        description: Whether the attempt succeeded. A failed attempt is usually followed by a successful retry.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["success", "failed"]
+      - name: amount
+        description: Amount in currency units (raw amount_cents / 100).
+        data_tests:
+          - non_negative
+
+  - name: stg_products
+    description: One row per product in the catalogue, with prices in currency units.
+    columns:
+      - name: product_id
+        description: Primary key (raw products.id).
+        data_tests:
+          - unique
+          - not_null
+      - name: price
+        description: List price in currency units.
+        data_tests:
+          - non_negative
+
+  - name: stg_order_items
+    description: One row per product line in an order, with unit prices in currency units.
+    columns:
+      - name: order_item_id
+        description: Primary key (raw order_items.id).
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: The order this line belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        description: The product ordered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: quantity
+        description: Units of the product on this line.
+        data_tests:
+          - non_negative
+      - name: unit_price
+        description: Price per unit at the time of the order, in currency units.
+        data_tests:
+          - non_negative

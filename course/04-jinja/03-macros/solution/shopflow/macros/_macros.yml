@@ -1,0 +1,12 @@
+macros:
+  - name: cents_to_currency
+    description: >
+      Converts an integer amount in cents to an exact currency amount, as a
+      decimal (never a float). Use it for every *_cents column in staging.
+    arguments:
+      - name: column_name
+        type: string
+        description: The column (or SQL expression) holding the amount in cents.
+      - name: scale
+        type: integer
+        description: Decimal places to keep. Defaults to 2.

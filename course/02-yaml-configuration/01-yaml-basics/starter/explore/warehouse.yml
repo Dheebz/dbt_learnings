@@ -1,0 +1,25 @@
+# A description of ShopFlow's warehouse, written by hand as YAML practice.
+# Parse it and LOOK at what you get (see the activity), then fix it to match the brief.
+
+project: shopflow
+dbt_version: 1.10          # TODO: we mean the version *string* 1.10, not the number 1.1
+adapter: duckdb
+schemas: [raw, main]
+
+# The EL job's daily load time, as text.
+load_time: 10:30
+
+# Countries we ship to. Norway is coming soon!
+countries:
+  - GB
+  - US
+  - DE
+  - NO
+
+tables:
+  - name: customers
+    rows: 120
+    primary_key: id
+  # TODO: add orders (400 rows), order_items (750), products (20), payments (398)
+
+# TODO: notes: a multi-line string (keep the line breaks)

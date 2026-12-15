@@ -1,0 +1,35 @@
+title: Source freshness
+objectives:
+  - Why a model built on stale data is quietly wrong
+  - loaded_at_field, warn_after and error_after
+  - Running dbt source freshness and reading sources.json
+activity:
+  id: m5-source-freshness
+  title: Is the shop's data fresh?
+  description: Declare how fresh the shop's orders and payments must be, then catch a stalled loader before anyone builds a dashboard on it.
+  files:
+    - shopflow/models/staging/_sources.yml
+  commands:
+    - dbt source freshness
+    - dbt source freshness --select source:shop.orders
+  expected: Freshness checks run on orders and payments only. The lab data is old, so both error until you simulate a fresh load.
+  hints:
+    - |
+      Put the rule on the source and let every table inherit it:
+      ```yaml
+      sources:
+        - name: shop
+          config:
+            freshness:
+              warn_after: {count: 12, period: hour}
+              error_after: {count: 24, period: hour}
+      ```
+    - |
+      A table needs a column to measure: `config: {loaded_at_field: _etl_loaded_at}` on orders,
+      `created_at` on payments. Tables with no such column opt out with `config: {freshness: null}`.
+  completion: dbt knows how fresh the shop's data should be, and `dbt source freshness` says whether it is.
+  summary: |
+    Freshness turns "is the data up to date?" into a check you can run before every build. The lab's data
+    is a year old, so it errors. That's the point: you'd find out before your stakeholders do.
+solution_commands:
+  - cd shopflow && dbt parse

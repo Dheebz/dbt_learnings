@@ -1,0 +1,34 @@
+title: Your first Python model
+objectives:
+  - How dbt Python models differ from SQL models, and where the Python runs
+  - The model(dbt, session) function, dbt.ref() and returning a DataFrame
+  - Adding pandas to the project's pinned requirements
+activity:
+  id: m6-first-python-model
+  title: Orders by weekday, in Python
+  description: Pin pandas, then write orders_by_weekday.py, a Python model that counts orders per day of the week.
+  files:
+    - shopflow/requirements.txt
+    - shopflow/models/marts/orders_by_weekday.py
+  commands:
+    - mise run deps
+    - dbt build --select +orders_by_weekday
+    - dbt show --select orders_by_weekday
+  expected: A table, main.orders_by_weekday, with seven rows (weekday_number, weekday, number_of_orders), Monday first.
+  hints:
+    - "Pin it like the others: `pandas==3.1.2`, then `mise run deps` installs it into .venv."
+    - |
+      ```python
+      def model(dbt, session):
+          orders = dbt.ref("stg_orders").df()
+          orders["weekday"] = orders["order_date"].dt.day_name()
+          ...
+          return a_dataframe
+      ```
+    - "`orders.groupby([...], as_index=False).agg(number_of_orders=(\"order_id\", \"count\"))` keeps the keys as columns."
+  completion: dbt runs your Python, stores the DataFrame it returns as a table, and it sits in the DAG like any other model.
+  summary: |
+    A Python model is a function that receives dbt and returns a DataFrame. dbt reads its parents, runs it,
+    and writes the result to the warehouse. On DuckDB, all of that happens in your own Python environment.
+solution_commands:
+  - cd shopflow && dbt build --select +orders_by_weekday

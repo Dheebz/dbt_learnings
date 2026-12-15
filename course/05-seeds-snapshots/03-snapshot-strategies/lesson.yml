@@ -1,0 +1,38 @@
+title: Snapshot strategies
+objectives:
+  - The check strategy, for sources with no trustworthy updated-at column
+  - Choosing check_cols, and handling hard deletes
+  - Building models on top of a snapshot
+activity:
+  id: m5-snapshot-strategies
+  title: Price history for every product
+  description: Snapshot products with the check strategy on price and availability, record deletions, and build product_price_history on top.
+  files:
+    - shopflow/snapshots/_snapshots.yml
+    - shopflow/models/marts/product_price_history.sql
+    - shopflow/models/marts/_marts__models.yml
+  commands:
+    - dbt snapshot --select products_snapshot
+    - dbt build --select products_snapshot+
+  expected: Changing a price or deactivating a product adds a version; renaming doesn't; deleting adds a final deleted version.
+  hints:
+    - |
+      ```yaml
+      - name: products_snapshot
+        relation: source('shop', 'products')
+        config:
+          unique_key: id
+          strategy: check
+          check_cols: ["price_cents", "is_active"]
+          hard_deletes: new_record
+      ```
+    - |
+      In product_price_history, rename the snapshot's columns for people: `dbt_valid_from` → `valid_from`,
+      `dbt_valid_to` → `valid_to`, `dbt_valid_to is null` → `is_current`, and
+      `coalesce(cast(dbt_is_deleted as boolean), false)` → `is_deleted`.
+  completion: products_snapshot versions exactly the changes that matter, deletions included, and product_price_history exposes them.
+  summary: |
+    You can snapshot a table that has no timestamps, choose which changes count, and keep a record of
+    rows that disappear. product_price_history turns the raw history into something people can query.
+solution_commands:
+  - cd shopflow && dbt build

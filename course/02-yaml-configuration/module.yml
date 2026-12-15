@@ -1,13 +1,3 @@
 title: YAML Configuration
 level: beginner
-goal: Become comfortable configuring dbt projects using YAML.
-outline:
-  - Introduction to YAML
-  - Understanding dbt_project.yml
-  - Understanding sources.yml
-  - Model properties
-  - Documentation configuration
-  - Model descriptions
-  - Column definitions
-  - YAML structure and indentation
-  - Common YAML mistakes (fix a broken config)
+goal: Become comfortable configuring dbt projects with YAML, from dbt_project.yml to documented, contracted columns.

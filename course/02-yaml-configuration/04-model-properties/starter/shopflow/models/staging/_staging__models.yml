@@ -1,0 +1,7 @@
+# Properties for the staging models: one entry per model in this folder.
+# The `name:` must match the model's file name exactly.
+models:
+  - name: stg_customers
+    description: One row per customer, with emails lowercased and trimmed.
+
+  # TODO: stg_orders, stg_payments, stg_products, stg_order_items

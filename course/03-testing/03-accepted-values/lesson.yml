@@ -1,0 +1,35 @@
+title: accepted_values
+objectives:
+  - Testing that a column only holds the values you know how to handle
+  - Writing value lists that YAML won't silently change (quoting, booleans)
+  - Where to test categorical values, and what to do when a new one appears
+activity:
+  id: m3-accepted-values
+  title: Pin down order status, payment method and payment status
+  description: Add accepted_values tests to stg_orders.status, stg_payments.payment_method and stg_payments.status.
+  files:
+    - shopflow/models/staging/_staging__models.yml
+  commands:
+    - dbt test --select stg_orders stg_payments
+  expected: Three accepted_values tests pass on clean data, and fail as soon as an unknown value appears.
+  hints:
+    - |
+      Find the real values first:
+
+      ```bash
+      dbt show --inline "select payment_method, status, count(*) from {{ ref('stg_payments') }} group by all"
+      ```
+    - |
+      ```yaml
+      - name: payment_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["card", "paypal", "gift_card", "bank_transfer"]
+      ```
+  completion: Every categorical column ShopFlow branches on is pinned to its known values, proven against injected unknowns.
+  summary: |
+    ShopFlow's categorical columns are pinned down. The next time the app invents a status,
+    the build tells you before revenue_by_status grows a mystery row.
+solution_commands:
+  - cd shopflow && dbt build

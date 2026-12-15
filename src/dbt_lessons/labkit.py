@@ -310,6 +310,67 @@ class Ctx:
                 "Is another program (the duckdb CLI, a notebook) holding it open for writing? Close it.",
             ) from None
 
+    def execute(self, sql: str) -> None:
+        """Change the GRADING warehouse (submit only), e.g. inject a bad row to prove a test catches it."""
+        if self.stage != "submit":
+            raise RuntimeError("t.execute() writes to the warehouse: only @submit checks (a grading copy) may use it")
+        with duckdb.connect(str(self.warehouse)) as con:
+            con.execute(sql)
+
+    def reload_raw(self, dataset: str = "raw") -> None:
+        """Reload the grading warehouse's raw schema from datasets/<dataset> (submit only)."""
+        if self.stage != "submit":
+            raise RuntimeError("t.reload_raw() is only for @submit checks (a grading copy)")
+        from .warehouse import load_raw
+
+        load_raw(self.warehouse, dataset)
+
+    # ── data tests ─────────────────────────────────────────────────────────
+    def data_tests(self) -> list[dict]:
+        """Every data test in your project, simplified:
+        {id, name, type ('unique', 'relationships', … or 'singular'), model, column, kwargs, config, path}."""
+        out = []
+        for n in self.manifest()["nodes"].values():
+            if n["resource_type"] != "test" or n["package_name"] != paths.PROJECT_NAME:
+                continue
+            meta = n.get("test_metadata") or {}
+            attached = n.get("attached_node") or ""
+            out.append(
+                {
+                    "id": n["unique_id"],
+                    "name": n["name"],
+                    "type": meta.get("name") or "singular",
+                    "model": attached.split(".")[-1] if attached.startswith("model.") else None,
+                    "column": n.get("column_name"),
+                    "kwargs": meta.get("kwargs") or {},
+                    "config": n["config"],
+                    "path": n["original_file_path"],
+                }
+            )
+        return out
+
+    def find_tests(self, type_: str, model: str | None = None, column: str | None = None) -> list[dict]:
+        return [
+            x
+            for x in self.data_tests()
+            if x["type"] == type_
+            and (model is None or x["model"] == model)
+            and (column is None or x["column"] == column)
+        ]
+
+    def test_outcomes(self, *args: str) -> dict[str, dict]:
+        """Run `dbt <args>` (e.g. "test", "--select", "stg_orders") WITHOUT failing on test failures,
+        and return {test unique_id: {"status": pass|fail|warn|error|skipped, "failures": n}}."""
+        self.dbt(*args, expect_ok=False)
+        rr = self.scratch / "target" / "run_results.json"
+        if not rr.exists():
+            raise Fail(f"`dbt {' '.join(args)}` produced no run_results.json")
+        return {
+            r["unique_id"]: {"status": r["status"], "failures": r.get("failures")}
+            for r in json.loads(rr.read_text())["results"]
+            if r["unique_id"].startswith("test.")
+        }
+
     def columns(self, relation: str) -> list[str]:
         """Column names of a relation like 'main.stg_customers', in order."""
         schema, _, name = relation.rpartition(".")

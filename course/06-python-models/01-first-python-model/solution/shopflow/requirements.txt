@@ -1,0 +1,5 @@
+# ShopFlow's dbt toolchain. Pin exact versions (==) so every machine matches.
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+# DataFrames for dbt Python models (dbt-duckdb runs them in this environment).
+pandas==3.1.2

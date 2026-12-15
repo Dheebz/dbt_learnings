@@ -1,0 +1,23 @@
+seeds:
+  - name: countries
+    description: >
+      One row per country ShopFlow sells to (or is about to). Maintained by hand
+      by the finance team; change it with a pull request.
+    config:
+      column_types:            # don't let dbt guess: it would drop Austria's leading zero
+        iso_numeric: varchar   # and store VAT as a float
+        vat_rate: decimal(4,3)
+    columns:
+      - name: country_code
+        description: ISO 3166-1 alpha-2 code. Joins to customers' country_code.
+        data_tests:
+          - unique
+          - not_null
+      - name: country_name
+        description: English name of the country.
+      - name: iso_numeric
+        description: ISO 3166-1 numeric code, as text (it can start with 0).
+      - name: region
+        description: Sales region.
+      - name: vat_rate
+        description: Standard VAT rate, as a fraction (0.20 = 20%).

@@ -1,0 +1,17 @@
+# Snapshots: tables that remember how rows looked over time.
+snapshots:
+  - name: orders_snapshot
+    description: >
+      Every version of every raw order. A new version is recorded when the EL tool
+      reloads an order with a later _etl_loaded_at; dbt_valid_to is null for the current one.
+    relation: source('shop', 'orders')
+    config:
+      unique_key: id
+      strategy: timestamp
+      updated_at: _etl_loaded_at   # the source tells us when a row last changed
+    columns:
+      - name: dbt_scd_id
+        description: Unique id of this version of the order.
+        data_tests:
+          - unique
+          - not_null

@@ -1,0 +1,11 @@
+country_code,country_name,iso_numeric,region,vat_rate
+DE,Germany,276,Europe,0.19
+ES,Spain,724,Europe,0.21
+FR,France,250,Europe,0.20
+GB,United Kingdom,826,Europe,0.20
+IE,Ireland,372,Europe,0.23
+NL,Netherlands,528,Europe,0.21
+SE,Sweden,752,Europe,0.25
+US,United States,840,North America,0.00
+NO,Norway,578,Europe,0.25
+AT,Austria,040,Europe,0.20

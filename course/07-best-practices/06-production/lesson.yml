@@ -1,0 +1,31 @@
+title: Production-ready dbt
+objectives:
+  - "Targets: dev and prod in profiles.yml, and keeping them apart"
+  - "A production job: freshness, build and test, docs and artifacts, in that order"
+  - The practices that keep a dbt project healthy once people depend on it
+activity:
+  id: m7-production
+  title: Ship ShopFlow to production
+  description: Add a prod target with its own schema, and a mise task that runs the production job, from freshness check to saved artifacts.
+  files:
+    - shopflow/profiles.yml
+    - shopflow/mise.toml
+  commands:
+    - dbt debug --target prod
+    - mise run prod
+  expected: The prod job stops on stale data. After a fresh load it builds every model into the prod schema, generates the docs and saves the artifacts.
+  hints:
+    - "A second output under `outputs:`, named prod, with `schema: prod`. Keep `target: dev`."
+    - |
+      A mise task can run several commands in order, stopping at the first failure:
+      ```toml
+      [tasks.prod]
+      run = ["dbt source freshness --target prod", "dbt build --target prod --fail-fast"]
+      ```
+    - The lab's data is stale, so freshness stops the job. Simulate a fresh load as in lesson 5.4.
+  completion: ShopFlow has a production target and a production job that won't publish stale or broken data.
+  summary: |
+    Production is a separate target, built by a job you can read: check freshness, build and test with
+    --fail-fast, publish docs, keep the artifacts for CI. You've built a production-quality dbt project.
+solution_commands:
+  - cd shopflow && dbt debug --target prod

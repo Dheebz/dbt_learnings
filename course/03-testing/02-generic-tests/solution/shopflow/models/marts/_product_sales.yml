@@ -1,0 +1,24 @@
+# product_sales properties, from a teammate's pull request, now fixed:
+#   a TABLE, tagged finance, described by the product_sales doc block, every column documented.
+models:
+  - name: product_sales                          # was products_sales: matched nothing
+    description: '{{ doc("product_sales") }}'    # quoted: a bare { starts a YAML mapping
+    config:
+      materialized: table                        # was tabel
+      tags: ["finance"]                          # was top-level, where it's silently ignored
+    columns:                                     # a LIST of {name: …} entries, not a mapping
+      - name: product_id
+        description: Primary key (one row per product).
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: The product's display name.  # indented with spaces, not a tab
+      - name: category
+        description: Catalogue category, e.g. tents or cooking.
+      - name: units_sold
+        description: Units sold, excluding cancelled orders.
+      - name: number_of_orders
+        description: Distinct orders containing the product, excluding cancelled orders.
+      - name: gross_revenue
+        description: "Revenue: quantity x unit price, before refunds, excluding cancelled orders."

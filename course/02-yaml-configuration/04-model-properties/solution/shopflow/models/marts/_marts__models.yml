@@ -1,0 +1,14 @@
+# Properties for the marts: the models people actually query.
+models:
+  - name: customer_orders
+    description: One row per customer, with their order history and lifetime value.
+
+  - name: orders_per_day
+    description: Number of orders placed per day, all statuses included.
+
+  - name: revenue_by_status
+    description: Orders and successfully paid revenue per order status.
+    config:
+      tags: ["finance"]          # adds to the folder's "marts" tag
+      meta:
+        owner: finance-analytics # overrides the project-wide owner for this model only

@@ -1,0 +1,34 @@
+title: Why test data?
+objectives:
+  - Why data breaks even when the SQL is right, and what a dbt test is (a query that returns bad rows)
+  - Adding your first tests, unique and not_null, on primary keys
+  - Running tests with dbt test and dbt build, and reading the results
+activity:
+  id: m3-first-tests
+  title: Guard the two most important primary keys
+  description: Add unique and not_null tests to stg_customers.customer_id and stg_orders.order_id, and run them.
+  files:
+    - shopflow/models/staging/_staging__models.yml
+  commands:
+    - dbt test --select stg_customers stg_orders
+    - dbt build
+  expected: Four tests, all passing on today's data, and failing the moment a duplicate or null key appears.
+  hints:
+    - |
+      Tests go under the column, in a `data_tests:` list:
+
+      ```yaml
+      - name: customer_id
+        description: …
+        data_tests:
+          - unique
+          - not_null
+      ```
+    - |
+      stg_orders has no `columns:` yet. Add one, with an `order_id` entry, next to the existing `status` entry.
+  completion: Both primary keys are tested, the tests pass on clean data, and they catch an injected duplicate and an injected null.
+  summary: |
+    ShopFlow's two most important keys are now guarded. A test is just a query that looks for
+    bad rows, and you've seen what dbt does when it finds some.
+solution_commands:
+  - cd shopflow && dbt build

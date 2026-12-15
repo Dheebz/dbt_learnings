@@ -1,0 +1,39 @@
+title: Column definitions
+objectives:
+  - Documenting columns, and keeping documentation in step with the real columns
+  - data_type, and how to find a relation's real types
+  - Model contracts, which turn column definitions into a guarantee enforced at build time
+activity:
+  id: m2-columns
+  title: Fully defined columns and a contract on customer_orders
+  description: Document and type every column of stg_customers and customer_orders, enforce a contract on customer_orders, and fix the type it exposes.
+  files:
+    - shopflow/models/staging/_staging__models.yml
+    - shopflow/models/marts/_marts__models.yml
+    - shopflow/models/marts/customer_orders.sql
+  commands:
+    - dbt show --inline "select column_name, data_type from information_schema.columns where table_name = 'customer_orders'"
+    - dbt build --select customer_orders
+  expected: customer_orders builds under an enforced contract, with lifetime_value as DECIMAL(12,2).
+  hints:
+    - |
+      You don't have to guess types. Ask the warehouse:
+
+      ```bash
+      dbt show --inline "select column_name, data_type from information_schema.columns where table_name = 'customer_orders'"
+      ```
+
+      Or enforce the contract and read the mismatch table dbt prints.
+    - |
+      The contract wants `decimal(12,2)` but the model produces DOUBLE (dividing cents by 100.0 gives a
+      float). Change the **model** to match the contract:
+      `cast(coalesce(customer_payments.lifetime_value, 0) as decimal(12, 2)) as lifetime_value`.
+    - |
+      `- {name: lifetime_value, data_type: decimal(12,2)}` is broken: in flow style the comma inside the
+      parentheses ends the value. Write that column in block style.
+  completion: stg_customers and customer_orders are fully documented and typed, and customer_orders' contract is enforced at build time.
+  summary: |
+    Column definitions are now more than documentation. customer_orders publishes a contract
+    that dbt enforces on every build, and it has already caught a real problem: money stored as a float.
+solution_commands:
+  - cd shopflow && dbt build
