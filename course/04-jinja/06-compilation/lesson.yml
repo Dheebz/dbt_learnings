@@ -1,0 +1,43 @@
+title: Understanding compilation
+objectives:
+  - What dbt does with your files (parse, compile, execute) and what Jinja sees at each step
+  - "The execute flag: why run_query needs a guard"
+  - Debugging Jinja by reading compiled SQL, including comments, quoting and whitespace
+activity:
+  id: m4-compilation-drill
+  title: Fix a teammate's top_customers model
+  description: A new model and macro don't compile, then compile to the wrong SQL. Fix them by reading what dbt actually rendered.
+  files:
+    - shopflow/macros/column_values.sql
+    - shopflow/models/marts/top_customers.sql
+  commands:
+    - dbt parse
+    - dbt compile --select top_customers
+    - cat target/compiled/shopflow/models/marts/top_customers.sql
+    - dbt build --select top_customers
+  expected: top_customers parses, compiles to clean SQL, and returns the ten GB customers with one column per payment method.
+  hints:
+    - |
+      `'None' has no attribute 'table'` at parse time means a `run_query` ran while dbt was only
+      *parsing*, when nothing is executed and the result is None. Guard it:
+
+      ```sql
+      {% if not execute %}
+          {{ return([]) }}
+      {% endif %}
+      ```
+    - |
+      `depends on a node named 'top_customers_v1' which was not found`: Jinja doesn't know about
+      SQL comments, so `-- {{ ref('x') }}` is still rendered. Use a Jinja comment `{# … #}`.
+    - |
+      `Referenced column "GB" was not found`: read the compiled SQL. Jinja wrote the bare text GB.
+    - |
+      The `{% for %}` and `{% endfor %}` tags on their own lines leave indented blank lines behind.
+      A `-` inside the tag (`{%- for … %}`) trims the whitespace before it.
+  completion: top_customers and column_values compile to clean, correct SQL, and the model adapts to new payment methods on its own.
+  summary: |
+    You debugged Jinja the only reliable way: by reading what it rendered. Parse-time vs
+    execute-time, comments, quoting and whitespace are now familiar, and top_customers even
+    discovers new payment methods by itself. Module 4 is complete.
+solution_commands:
+  - cd shopflow && dbt build

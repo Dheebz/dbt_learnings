@@ -1,0 +1,11 @@
+models:
+  - name: top_customers
+    description: >
+      The ten customers with the highest lifetime value in one country (var focus_country,
+      default GB), with what they paid through each payment method found in the data.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null

@@ -1,0 +1,32 @@
+title: What is Jinja?
+objectives:
+  - What Jinja is, and where it runs (before the warehouse ever sees your SQL)
+  - "The three delimiters: {{ expressions }}, {% statements %} and {# comments #}"
+  - Variables, expressions, filters, and dbt's built-in context (target, ref, this)
+activity:
+  id: m4-jinja-basics
+  title: A Jinja playground that compiles to one row
+  description: Complete analyses/jinja_basics.sql so its compiled SQL returns exactly the expected row.
+  files:
+    - shopflow/analyses/jinja_basics.sql
+  commands:
+    - dbt compile --select jinja_basics
+    - cat target/compiled/shopflow/analyses/jinja_basics.sql
+  expected: The compiled analysis is plain SQL returning SHOPFLOW, 6, the status list, 120.0, dev and 400.
+  hints:
+    - |
+      Filters go after a pipe, inside the braces: `{{ shop_name | upper }}`, `{{ statuses | length }}`,
+      `{{ statuses | join(", ") }}`.
+    - |
+      Jinja can do arithmetic: `{{ 100 * (1 + vat_rate) }}` compiles to `120.0`. The warehouse
+      only ever sees the result.
+    - |
+      Strings need SQL quotes **around** the expression: `'{{ target.name }}'` compiles to `'dev'`.
+      Without them, `dev` would be read as a column name.
+  completion: The analysis compiles to plain SQL that returns exactly the expected row on a fresh warehouse.
+  summary: |
+    You've seen Jinja for what it is: a text generator that runs before the warehouse does.
+    Expressions, filters, variables and dbt's context are the whole toolkit; the rest of this
+    module puts them to work.
+solution_commands:
+  - cd shopflow && dbt build

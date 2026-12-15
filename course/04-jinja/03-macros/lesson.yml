@@ -1,0 +1,41 @@
+title: dbt macros
+objectives:
+  - What a macro is (a reusable Jinja function that returns SQL text) and where macros live
+  - Arguments, defaults and whitespace control in macro definitions
+  - Documenting macros, and calling them from models and from dbt show
+activity:
+  id: m4-macros
+  title: One macro for every cents column
+  description: Write cents_to_currency(column_name, scale=2), use it in the three staging models that convert cents, and document it.
+  files:
+    - shopflow/macros/cents_to_currency.sql
+    - shopflow/macros/_macros.yml
+    - shopflow/models/staging/stg_payments.sql
+    - shopflow/models/staging/stg_order_items.sql
+    - shopflow/models/staging/stg_products.sql
+  commands:
+    - dbt compile --inline "select {{ cents_to_currency('1999') }} as amount"
+    - dbt build
+  expected: amount, unit_price and price are DECIMAL(12,2), all produced by one macro.
+  hints:
+    - |
+      ```sql
+      {% macro cents_to_currency(column_name, scale=2) -%}
+          cast({{ column_name }} / 100.0 as decimal(12, {{ scale }}))
+      {%- endmacro %}
+      ```
+
+      The `-` inside `{%-` and `-%}` trims the surrounding whitespace, so the macro returns just the expression.
+    - |
+      The argument is the column's **name, as a string**: `{{ cents_to_currency('amount_cents') }}`.
+      Without the quotes, Jinja looks for a Jinja variable called amount_cents.
+    - |
+      Macros are documented in any YAML file under macros/, under a `macros:` key, with
+      `description:` and `arguments:` (each with name, type and description).
+  completion: One documented macro converts every cents column into an exact decimal, and the totals are unchanged.
+  summary: |
+    Converting cents is now one macro instead of three copies of the same arithmetic, and
+    changing it fixed money-as-float across the whole staging layer at once. That's the point
+    of a macro: one definition, used everywhere.
+solution_commands:
+  - cd shopflow && dbt build

@@ -1,0 +1,37 @@
+title: Reusable SQL patterns
+objectives:
+  - Turning a pattern you've written twice into a macro with arguments
+  - Macros that generate many lines of SQL, including the comma problem
+  - Packages, and when to reach for dbt_utils instead of writing your own
+activity:
+  id: m4-reusable-patterns
+  title: A pivot macro, used twice
+  description: Write pivot_sum(column, values, then_value=1, suffix=''), refactor order_payments to use it, and build daily_order_statuses with it.
+  files:
+    - shopflow/macros/pivot_sum.sql
+    - shopflow/macros/_macros.yml
+    - shopflow/models/marts/order_payments.sql
+    - shopflow/models/marts/daily_order_statuses.sql
+    - shopflow/models/marts/_marts__models.yml
+    - shopflow/dbt_project.yml
+  commands:
+    - dbt compile --inline "select {{ pivot_sum('status', ['placed', 'shipped'], suffix='_orders') }} from x"
+    - dbt build
+  expected: One macro generates the pivot in two models; order_payments is unchanged and daily_order_statuses adds up.
+  hints:
+    - |
+      Start from the loop in order_payments and replace each specific with an argument:
+      `payment_method` → `{{ column }}`, the list → `values`, `amount` → `{{ then_value }}`,
+      `_amount` → `{{ suffix }}`.
+    - |
+      Put the comma *between* columns with `{%- if not loop.last %},{% endif %}`; the caller adds
+      its own comma after the macro call if more columns follow.
+    - |
+      Calling it from order_payments:
+      `{{ pivot_sum('payment_method', payment_methods, then_value='amount', suffix='_amount') }},`
+  completion: pivot_sum generates both pivots, its output is exactly as documented, and both models' numbers check out.
+  summary: |
+    The pivot pattern is now a tested, documented macro. A new pivot is one line, and a fix to
+    the pattern fixes every pivot at once. This is how dbt_utils and every other package works.
+solution_commands:
+  - cd shopflow && dbt build
